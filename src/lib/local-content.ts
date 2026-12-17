@@ -49,7 +49,7 @@ export function getSortedPostsData() {
     // Combine the data with the id and default values for missing fields
     return {
       id,
-      content: matterResult.content,
+      content: maskPersonalEmails(matterResult.content),
       category: 'news',
       publishedAt: new Date().toISOString(),
       title_en: id,
@@ -72,6 +72,23 @@ export function getSortedPostsData() {
       return -1;
     }
   });
+}
+
+// Personal email addresses (anything not @lricbc.org) that appear in bulletins
+// are shown as "name [at] domain" without links, so email harvesters cannot
+// collect them while members can still read them.
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g;
+
+function isChurchEmail(address: string): boolean {
+  return /@lricbc\.org$/i.test(address);
+}
+
+export function maskPersonalEmails(htmlContent: string): string {
+  return htmlContent
+    .replace(/<a\s+href="mailto:([^"]+)"[^>]*>(.*?)<\/a>/gi, (match, address: string, text: string) =>
+      isChurchEmail(address) ? match : text,
+    )
+    .replace(EMAIL_RE, (address) => (isChurchEmail(address) ? address : address.replace('@', ' [at] ')));
 }
 
 export async function getPostData(id: string): Promise<PostData | null> {
@@ -113,18 +130,18 @@ export async function getPostData(id: string): Promise<PostData | null> {
   const processedContentEn = await remark()
     .use(html)
     .process(contentEn);
-  const contentHtml_en = processedContentEn.toString();
+  const contentHtml_en = maskPersonalEmails(processedContentEn.toString());
 
   const processedContentZh = await remark()
     .use(html)
     .process(contentZh);
-  const contentHtml_zh = processedContentZh.toString();
+  const contentHtml_zh = maskPersonalEmails(processedContentZh.toString());
 
   return {
     id,
     contentHtml_en,
     contentHtml_zh,
-    content: matterResult.content,
+    content: maskPersonalEmails(matterResult.content),
     category: 'news',
     publishedAt: new Date().toISOString(),
     title_en: id,

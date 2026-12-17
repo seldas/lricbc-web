@@ -10,6 +10,15 @@ const CONTACT_RECIPIENTS = (process.env.CONTACT_EMAIL_RECIPIENTS ?? 'chinesechur
   .map((value) => value.trim())
   .filter((value) => value);
 
+function escapeHtml(input: string) {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function slugify(input: string) {
   return input
     .toLowerCase()
@@ -42,28 +51,34 @@ async function sendNotification(payload: {
     auth: { user, pass },
   });
 
-  const htmlBody = `<p><strong>Name:</strong> ${payload.name}</p>
-<p><strong>Email:</strong> ${payload.email}</p>
-<p><strong>Received At:</strong> ${payload.receivedAt}</p>
+  const htmlBody = `<p><strong>Name:</strong> ${escapeHtml(payload.name)}</p>
+<p><strong>Email:</strong> ${escapeHtml(payload.email)}</p>
+<p><strong>Received At:</strong> ${escapeHtml(payload.receivedAt)}</p>
 <p><strong>Message:</strong></p>
-<p style="white-space: pre-wrap;">${payload.message}</p>`;
+<p style="white-space: pre-wrap;">${escapeHtml(payload.message)}</p>`;
 
   await transporter.sendMail({
     from: `LRICBC Website <${user}>`,
     to: CONTACT_RECIPIENTS,
-    subject: `New message from ${payload.name}`,
+    subject: `New message from ${payload.name.replace(/[\r\n]+/g, ' ').slice(0, 80)}`,
     text: `Name: ${payload.name}\nEmail: ${payload.email}\nReceived At: ${payload.receivedAt}\n\n${payload.message}`,
     html: htmlBody,
   });
 }
 
 export async function POST(request: Request) {
-  let body: { name?: string; email?: string; message?: string };
+  let body: { name?: string; email?: string; message?: string; website?: string };
   try {
     body = await request.json();
   } catch (error) {
     console.error('Failed to parse contact payload', error);
     return NextResponse.json({ error: 'Unable to understand the submitted data.' }, { status: 400 });
+  }
+
+  // Honeypot: the "website" field is hidden from people, so only bots fill it.
+  // Pretend success so the bot does not retry.
+  if ((body.website ?? '').trim()) {
+    return NextResponse.json({ ok: true });
   }
 
   const name = (body.name ?? '').trim();
@@ -72,6 +87,10 @@ export async function POST(request: Request) {
 
   if (!name || !email || !message) {
     return NextResponse.json({ error: 'Name, email, and a message are required.' }, { status: 400 });
+  }
+
+  if (name.length > 100 || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ error: 'Please check your name and email address.' }, { status: 400 });
   }
 
   if (message.length > MAX_MESSAGE_LENGTH) {

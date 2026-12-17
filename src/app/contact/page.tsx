@@ -36,6 +36,7 @@ export default function ContactPage() {
       name: (formData.get('name') as string | null)?.trim() ?? '',
       email: (formData.get('email') as string | null)?.trim() ?? '',
       message: (formData.get('message') as string | null)?.trim() ?? '',
+      website: (formData.get('website') as string | null) ?? '',
     };
 
     try {
@@ -133,14 +134,14 @@ export default function ContactPage() {
             {/* Google Map Embed */}
             <div className="overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border-4 sm:border-8 border-white shadow-xl h-[300px] sm:h-[400px] heavenly-glow relative group">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3278.366779146193!2d-92.40466492362483!3d34.74635677290333!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x87d2a5d911111111%3A0x1111111111111111!2s9701%20W%20Markham%20St%2C%20Little%20Rock%2C%20AR%2072205!5e0!3m2!1sen!2sus!4v1709999999999!5m2!1sen!2sus"
+                src="https://www.google.com/maps?q=9701+W+Markham+St,+Little+Rock,+AR+72205&hl=zh-TW&z=15&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Google Map"
+                title="教會地圖 Church map: 9701 W Markham St, Little Rock, AR 72205"
                 className="grayscale-[20%] opacity-90 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none group-focus-within:pointer-events-auto"
               ></iframe>
               <div className="absolute inset-0 pointer-events-none flex items-center justify-center bg-black/5 opacity-100 group-focus-within:opacity-0 transition-opacity">
@@ -156,6 +157,11 @@ export default function ContactPage() {
             </CardHeader>
             <CardContent className="px-6 sm:px-10 pb-8 sm:pb-10">
               <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8" aria-live="polite">
+                {/* Honeypot field: hidden from people and screen readers; bots that fill it are ignored. */}
+                <div aria-hidden="true" className="absolute -left-[10000px] h-0 w-0 overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="space-y-3">
                   <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest text-sky-400 pl-2">{t('contact.form.name')}</Label>
                   <Input name="name" id="name" required placeholder={t('contact.form.name')} className="rounded-xl sm:rounded-2xl border-sky-50 bg-sky-50/30 py-5 sm:py-6 px-5 sm:px-6 focus-visible:ring-sky-200" />

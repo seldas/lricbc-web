@@ -4,8 +4,16 @@ import { getGalleryEvent, toPublicGalleryEvent } from "@/lib/local-gallery";
 import GalleryDetailView from "@/components/GalleryDetailView";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = pageMetadata({
+  path: '/gallery',
+  title: '教會相簿 Gallery',
+  description: '教會活動相簿。Church event photos.',
+  noindex: true,
+});
 
 export default async function GalleryEventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

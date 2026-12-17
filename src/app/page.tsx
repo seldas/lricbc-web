@@ -1,7 +1,14 @@
 import { getRandomGalleryEvents, toPublicGalleryEvent, type PublicGalleryEvent } from '@/lib/local-gallery';
 import HomeReelsExperience from '@/components/HomeReelsExperience';
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = pageMetadata({
+  path: '/',
+  title: { absolute: '小石城以馬內利華語浸信會 | Little Rock Immanuel Chinese Baptist Church (LRICBC)' },
+  description: '阿肯色州小石城的華人浸信會教會：主日崇拜週日上午 9:00（中文講道配英文翻譯，實體及線上）。Chinese Baptist church in Little Rock, Arkansas — Sunday worship 9:00 AM, in person and online.',
+});
 
 const RANDOM_ALBUMS_COUNT = 3;
 const PHOTOS_PER_REEL = 5;

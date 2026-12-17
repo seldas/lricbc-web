@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, ChevronLeft, Tag, ArrowLeft, ArrowRight } from "lucide-react";
@@ -33,8 +33,16 @@ interface UpdateDetailContentProps {
 
 export default function UpdateDetailContent({ post, adjacent }: UpdateDetailContentProps) {
   const { t, i18n } = useTranslation('common');
-  const [fontSize, setFontSize] = useState(getStoredFontSize);
-  const [theme, setTheme] = useState(getStoredTheme);
+  // Start with defaults so server HTML matches the first client render, then
+  // apply the reader's saved preferences after mount.
+  const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
+  const [theme, setTheme] = useState(DEFAULT_THEME);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFontSize(getStoredFontSize());
+    setTheme(getStoredTheme());
+  }, []);
   
   const langSuffix = i18n.language === 'en' ? 'en' : 'zh';
 
