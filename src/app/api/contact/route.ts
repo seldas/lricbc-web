@@ -5,10 +5,16 @@ import path from 'path';
 import nodemailer from 'nodemailer';
 
 const MAX_MESSAGE_LENGTH = 4000;
-const CONTACT_RECIPIENTS = (process.env.CONTACT_EMAIL_RECIPIENTS ?? 'chinesechurch.lr@gmail.com,pastorchunhai@gmail.com')
-  .split(',')
-  .map((value) => value.trim())
-  .filter((value) => value);
+function parseList(value: string | undefined) {
+  return (value ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item);
+}
+
+// To: the church inbox. Cc: the pastor. Both can be changed with env vars.
+const CONTACT_RECIPIENTS = parseList(process.env.CONTACT_EMAIL_RECIPIENTS ?? 'church@lricbc.org');
+const CONTACT_CC = parseList(process.env.CONTACT_EMAIL_CC ?? 'pastorchunhai@gmail.com');
 
 function escapeHtml(input: string) {
   return input
@@ -60,6 +66,9 @@ async function sendNotification(payload: {
   await transporter.sendMail({
     from: `LRICBC Website <${user}>`,
     to: CONTACT_RECIPIENTS,
+    cc: CONTACT_CC.length > 0 ? CONTACT_CC : undefined,
+    // Replying goes straight to the visitor who wrote in.
+    replyTo: { name: payload.name, address: payload.email },
     subject: `New message from ${payload.name.replace(/[\r\n]+/g, ' ').slice(0, 80)}`,
     text: `Name: ${payload.name}\nEmail: ${payload.email}\nReceived At: ${payload.receivedAt}\n\n${payload.message}`,
     html: htmlBody,
