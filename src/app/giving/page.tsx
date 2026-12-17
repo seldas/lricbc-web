@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, CreditCard, Mail, Banknote, ExternalLink } from "lucide-react";
+import { Heart, CreditCard, Mail, Banknote, ExternalLink, Sparkles } from "lucide-react";
 
 export default function GivingPage() {
   const { t } = useTranslation('common');
@@ -55,11 +55,39 @@ export default function GivingPage() {
           {/* Methods Section */}
           <div className="space-y-8 sm:space-y-12">
             <h2 className="text-2xl sm:text-3xl font-light text-center tracking-[0.2em] uppercase text-sky-500">{t('giving.methods.title')}</h2>
+
+            {/* Prominent Update Notice */}
+            <div className="bg-gradient-to-r from-amber-500/15 via-amber-400/10 to-sky-500/10 border-2 border-amber-300 rounded-[2rem] p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+              <div className="p-3.5 bg-amber-400 text-amber-950 rounded-2xl shrink-0 shadow-sm flex items-center justify-center">
+                <Sparkles className="h-6 w-6" />
+              </div>
+              <div className="flex-grow space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-400 text-amber-950 shadow-sm">
+                    {t('giving.notice.tag')}
+                  </span>
+                  <h3 className="text-base sm:text-lg font-semibold text-slate-800">
+                    {t('giving.notice.title')}
+                  </h3>
+                </div>
+                <p className="text-slate-600 text-sm sm:text-base font-light">
+                  {t('giving.notice.description')}
+                </p>
+              </div>
+            </div>
             
             <div className="grid gap-8 sm:gap-10 md:grid-cols-2">
               
-              {/* Online (Aplos) */}
-              <Card className="flex flex-col border-none bg-sky-500 text-white rounded-[2rem] sm:rounded-[2.5rem] shadow-xl heavenly-glow overflow-hidden">
+              {/* Online (WatersEdge) */}
+              <Card className="relative flex flex-col border-none bg-sky-500 text-white rounded-[2rem] sm:rounded-[2.5rem] shadow-xl heavenly-glow overflow-hidden">
+                {/* Prominent Tag Badge */}
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-300 text-amber-950 shadow-md ring-2 ring-white/70 animate-pulse">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {t('giving.methods.online.badge')}
+                  </span>
+                </div>
+
                 <CardHeader className="pb-6 sm:pb-8 pt-8 sm:pt-10 px-8 sm:px-10 text-center">
                   <CreditCard className="h-8 w-8 sm:h-10 sm:w-10 mx-auto mb-4 text-sky-100" />
                   <CardTitle className="text-xl sm:text-2xl font-light tracking-wider uppercase mb-2">
@@ -69,10 +97,10 @@ export default function GivingPage() {
                     {t('giving.methods.online.description')}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="px-8 sm:px-10 pb-8 sm:pb-10 flex-grow flex flex-col justify-center">
-                  <Button asChild className="w-full py-6 sm:py-8 text-base sm:text-lg rounded-full bg-white text-sky-600 hover:bg-sky-50 transition-all font-bold uppercase tracking-widest">
+                <CardContent className="px-8 sm:px-10 pb-8 sm:pb-10 flex-grow flex flex-col justify-center space-y-4">
+                  <Button asChild className="w-full py-6 sm:py-8 text-base sm:text-lg rounded-full bg-white text-sky-600 hover:bg-sky-50 transition-all font-bold uppercase tracking-widest shadow-md">
                     <a 
-                      href="https://www.aplos.com/aws/give/LittleRockImmanuelChineseBaptistChurch/" 
+                      href="https://accounting.watersedge.com/immanuel-chinese-baptist/giving/donations" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2"
@@ -81,6 +109,19 @@ export default function GivingPage() {
                       <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5" />
                     </a>
                   </Button>
+                  <div className="text-center pt-1">
+                    <p className="text-[11px] uppercase tracking-widest text-sky-100/75 font-semibold mb-1">
+                      {t('giving.methods.online.urlLabel')}
+                    </p>
+                    <a
+                      href="https://accounting.watersedge.com/immanuel-chinese-baptist/giving/donations"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs sm:text-sm text-sky-100 hover:text-white underline underline-offset-4 break-all transition-colors font-mono"
+                    >
+                      accounting.watersedge.com/immanuel-chinese-baptist/giving/donations
+                    </a>
+                  </div>
                 </CardContent>
               </Card>
 

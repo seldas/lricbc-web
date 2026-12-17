@@ -9,15 +9,17 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-export default function Navbar() {
+export default function Navbar({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
   const { t } = useTranslation('common');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const isDark = variant === 'dark';
 
   type NavLink = { href: string; label: string; external?: boolean }
   const navLinks: NavLink[] = [
     { href: '/', label: t('nav.home') },
-    { href: '/special-event', label: t('nav.specialEvent') },
+    // Temporarily hidden while improving the Special Events page
+    // { href: '/special-event', label: t('nav.specialEvent') },
     { href: '/about', label: t('nav.about') },
     { href: '/online-worship', label: t('nav.onlineWorship') || 'Online Worship' },
     { href: '/updates', label: t('nav.updates') },
@@ -33,7 +35,13 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/30 backdrop-blur-md border-b border-white/50">
+    <nav
+      className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
+        isDark
+          ? 'bg-slate-950/60 backdrop-blur-xl border-b border-white/15 shadow-lg'
+          : 'bg-white/30 backdrop-blur-md border-b border-white/50'
+      }`}
+    >
       <div className="container mx-auto flex h-20 items-center justify-between px-8">
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center space-x-2 group">
@@ -46,7 +54,15 @@ export default function Navbar() {
                 priority
               />
             </div>
-            <span className="text-2xl font-light tracking-[0.3em] text-slate-800 transition-colors group-hover:text-primary uppercase">LRICBC</span>
+            <span
+              className={`text-2xl font-light tracking-[0.3em] transition-colors uppercase ${
+                isDark
+                  ? 'text-white group-hover:text-sky-300'
+                  : 'text-slate-800 group-hover:text-primary'
+              }`}
+            >
+              LRICBC
+            </span>
           </Link>
         </div>
 
@@ -60,7 +76,11 @@ export default function Navbar() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative text-xs xl:text-sm font-bold tracking-wider uppercase transition-colors hover:text-primary text-slate-500 whitespace-nowrap group/nav"
+                  className={`relative text-xs xl:text-sm font-bold tracking-wider uppercase transition-colors whitespace-nowrap group/nav ${
+                    isDark
+                      ? 'text-white/85 hover:text-white'
+                      : 'text-slate-500 hover:text-primary'
+                  }`}
                 >
                   {link.label}
                 </a>
@@ -71,29 +91,40 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative text-xs xl:text-sm font-bold tracking-wider uppercase transition-colors hover:text-primary whitespace-nowrap group/nav ${
-                  active ? 'text-primary' : 'text-slate-500'
+                className={`relative text-xs xl:text-sm font-bold tracking-wider uppercase transition-colors whitespace-nowrap group/nav ${
+                  isDark
+                    ? active
+                      ? 'text-sky-300'
+                      : 'text-white/85 hover:text-white'
+                    : active
+                      ? 'text-primary'
+                      : 'text-slate-500 hover:text-primary'
                 }`}
               >
                 {link.label}
                 {active && (
-                  <span className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary animate-in fade-in slide-in-from-left-2 duration-300" />
+                  <span
+                    className={`absolute -bottom-1 left-0 w-full h-0.5 animate-in fade-in slide-in-from-left-2 duration-300 ${
+                      isDark ? 'bg-sky-300' : 'bg-primary'
+                    }`}
+                  />
                 )}
               </Link>
             );
           })}
-          <div className="pl-2 border-l border-slate-200">
-            <LanguageSwitcher />
+          <div className={`pl-2 border-l transition-colors ${isDark ? 'border-white/20' : 'border-slate-200'}`}>
+            <LanguageSwitcher variant={variant} />
           </div>
         </div>
 
         {/* Mobile Navigation Toggle */}
         <div className="flex items-center space-x-2 lg:hidden">
-          <LanguageSwitcher />
+          <LanguageSwitcher variant={variant} />
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className={isDark ? 'text-white hover:bg-white/15 hover:text-white' : undefined}
           >
             <div className="relative">
               <Menu className="h-6 w-6" />
@@ -104,7 +135,13 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="container mx-auto px-4 py-6 lg:hidden bg-white/90 backdrop-blur-xl border-t border-slate-100 shadow-xl animate-in slide-in-from-top-5 duration-300">
+        <div
+          className={`container mx-auto px-4 py-6 lg:hidden backdrop-blur-xl border-t shadow-xl animate-in slide-in-from-top-5 duration-300 ${
+            isDark
+              ? 'bg-slate-950/90 border-white/15 text-white'
+              : 'bg-white/90 border-slate-100'
+          }`}
+        >
           <div className="flex flex-col space-y-6">
             {navLinks.map((link) => {
               if (link.external) {

@@ -339,13 +339,35 @@
     "searchPlaceholder": "Find an event or memory...",
     "backToList": "Back to Gallery List",
     "viewFullAlbum": "View More Photos",
-    "googlePhotosNotice": "Our media gallery is powered by Google Photos. Clicking an album will take you to the full collection."
+    "googlePhotosNotice": "Our media gallery is powered by Google Photos. Clicking an album will take you to the full collection.",
+    "passwordPrompt": "Enter the church password to view the full album",
+    "passwordPlaceholder": "Password",
+    "passwordSubmit": "Submit",
+    "passwordIncorrect": "Incorrect password, please try again.",
+    "passwordRateLimited": "Too many attempts. Please try again in a few minutes.",
+    "passwordNotConfigured": "This album link isn't available right now. Please contact the church office.",
+    "featured": "Latest Highlight",
+    "photosCount": "{{count}} Photos",
+    "albumsCount": "{{count}} Albums",
+    "playReel": "Play Memory Reel",
+    "closeReel": "Close",
+    "loadMore": "Load More Photos",
+    "remaining": "{{count}} remaining",
+    "noMemories": "No matching memories found",
+    "clearFilters": "Clear all filters",
+    "allYears": "All Years",
+    "viewAlbum": "View Album"
   },
   "giving": {
     "title": "Giving",
     "subtitle": "Support our ministry and mission through your generous contributions.",
     "quote": "\"Each of you should give what you have decided in your heart to give.\"",
     "quoteVerse": "2 Corinthians 9:7",
+    "notice": {
+      "tag": "Update Notice",
+      "title": "Online Giving Link Updated",
+      "description": "Our church's online giving link has been officially updated to the WatersEdge platform. Please use the new link below to give."
+    },
     "purpose": {
       "title": "Why We Give",
       "content": "Giving is an act of worship and a way to support the work of God through our local church. Your contributions help us spread the Gospel, support our community, and maintain our house of worship."
@@ -353,9 +375,11 @@
     "methods": {
       "title": "Ways to Give",
       "online": {
-        "title": "Online Giving (Aplos)",
-        "description": "Give securely online via the Aplos platform.",
-        "button": "Give Now"
+        "badge": "Newly Updated",
+        "title": "Online Giving (WatersEdge)",
+        "description": "Give securely online via our new WatersEdge platform.",
+        "button": "Give Now",
+        "urlLabel": "Direct link:"
       },
       "check": {
         "title": "Check or Cash",
@@ -364,5 +388,28 @@
         "address": "P.O. BOX 242642, Little Rock, AR 72223"
       }
     }
+  },
+  "reels": {
+    "scrollPrompt": "Scroll down for church moments",
+    "viewAlbum": "View Album",
+    "googlePhotos": "Google Photos",
+    "share": "Share",
+    "copied": "Link Copied",
+    "pause": "Pause",
+    "play": "Play",
+    "prevEvent": "Previous Event",
+    "nextEvent": "Next Event",
+    "backToTop": "Back to Top",
+    "allAlbums": "All Albums",
+    "photosCount": "{{current}} / {{total}}",
+    "tapHint": "Tap sides to switch photos",
+    "welcomeSection": "Pastor's Welcome",
+    "quickLinksTitle": "Explore Our Church",
+    "updatesDesc": "Stay informed with the latest messages from our pastor and church announcements.",
+    "galleryDesc": "Explore memories from our retreats, holiday celebrations, and fellowship gatherings.",
+    "givingDesc": "Support our mission and ministry through online giving and other contributions.",
+    "viewUpdates": "View Updates →",
+    "viewGallery": "View Gallery →",
+    "supportNow": "Support Now →"
   }
 }

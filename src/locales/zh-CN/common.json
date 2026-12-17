@@ -339,13 +339,35 @@
     "searchPlaceholder": "尋找活動或回憶...",
     "backToList": "返回相簿列表",
     "viewFullAlbum": "查看更多相片",
-    "googlePhotosNotice": "教會相簿由 Google Photos 提供支持。點擊相簿將帶您前往完整的照片集。"
+    "googlePhotosNotice": "教會相簿由 Google Photos 提供支持。點擊相簿將帶您前往完整的照片集。",
+    "passwordPrompt": "請輸入教會密碼以查看完整相簿",
+    "passwordPlaceholder": "密碼",
+    "passwordSubmit": "確認",
+    "passwordIncorrect": "密碼錯誤，請重新輸入。",
+    "passwordRateLimited": "嘗試次數過多，請稍後再試。",
+    "passwordNotConfigured": "此相簿連結暫時無法使用，請聯繫教會辦公室。",
+    "featured": "最新精選活動",
+    "photosCount": "{{count}} 張相片",
+    "albumsCount": "{{count}} 個相簿",
+    "playReel": "播放動態回憶",
+    "closeReel": "關閉",
+    "loadMore": "載入更多相片",
+    "remaining": "尚餘 {{count}} 張",
+    "noMemories": "找不到符合條件的相簿",
+    "clearFilters": "清除篩選條件",
+    "allYears": "所有年份",
+    "viewAlbum": "查看相簿"
   },
   "giving": {
     "title": "奉獻支持",
     "subtitle": "通過您的慷慨奉獻，支持我們的各項事工與使命。",
     "quote": "「各人要隨本心所酌定的，不要作難，不要勉強。」",
     "quoteVerse": "哥林多後書 9:7",
+    "notice": {
+      "tag": "更新公告",
+      "title": "線上奉獻地址已更新",
+      "description": "教會線上奉獻系統現已正式更新至 WatersEdge 平台，請使用下方最新奉獻地址與連結進行在線奉獻。"
+    },
     "purpose": {
       "title": "奉獻的意義",
       "content": "奉獻是敬拜的一部分，也是支持上帝通過地方教會開展工作的一種方式。您的奉獻將幫助我們傳播福音、服務社區以及維護我們的敬拜場所。"
@@ -353,9 +375,11 @@
     "methods": {
       "title": "奉獻方式",
       "online": {
-        "title": "在線奉獻 (Aplos)",
-        "description": "通過 Aplos 平台安全地進行在線奉獻。",
-        "button": "立即奉獻"
+        "badge": "最新更新",
+        "title": "在線奉獻 (WatersEdge)",
+        "description": "通過全新的 WatersEdge 平台安全地進行在線奉獻。",
+        "button": "立即奉獻",
+        "urlLabel": "奉獻網址："
       },
       "check": {
         "title": "支票或現金",
@@ -364,5 +388,28 @@
         "address": "P.O. BOX 242642, Little Rock, AR 72223"
       }
     }
+  },
+  "reels": {
+    "scrollPrompt": "向下滑動看教會瞬間",
+    "viewAlbum": "查看相簿",
+    "googlePhotos": "Google 相簿",
+    "share": "分享",
+    "copied": "已複製連結",
+    "pause": "暫停",
+    "play": "播放",
+    "prevEvent": "上一個活動",
+    "nextEvent": "下一個活動",
+    "backToTop": "回到頂部",
+    "allAlbums": "全部相簿",
+    "photosCount": "{{current}} / {{total}}",
+    "tapHint": "輕點左右切換相片",
+    "welcomeSection": "牧師的話",
+    "quickLinksTitle": "探索教會",
+    "updatesDesc": "瀏覽牧師的最新牧函與教會每週重要公告。",
+    "galleryDesc": "回顧我們退修會、節日慶典與團契聚會的美好時刻。",
+    "givingDesc": "透過線上奉獻與多元方式支持教會事工與福音使命。",
+    "viewUpdates": "查看更新 →",
+    "viewGallery": "瀏覽相簿 →",
+    "supportNow": "立即奉獻 →"
   }
 }

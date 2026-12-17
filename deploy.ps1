@@ -41,6 +41,12 @@ if (-not $ADMIN_POST_KEY) {
     exit 1
 }
 
+$GALLERY_ACCESS_PASSWORD = $env:GALLERY_ACCESS_PASSWORD
+if (-not $GALLERY_ACCESS_PASSWORD) {
+    Write-Host "error: GALLERY_ACCESS_PASSWORD not found in $ENV_FILE." -ForegroundColor Red
+    exit 1
+}
+
 # Build and deploy using Cloud Build
 Write-Host "Building and deploying to Cloud Run..." -ForegroundColor Yellow
 # NOTE: Ensure the Google Cloud Storage bucket 'lricbc-web-storage' exists.
@@ -52,7 +58,7 @@ Write-Host "Building and deploying to Cloud Run..." -ForegroundColor Yellow
     --port 3000 `
     --allow-unauthenticated `
     --platform managed `
-    --set-env-vars "ADMIN_POST_KEY=$ADMIN_POST_KEY,DATA_STORAGE_PATH=/app/storage" `
+    --set-env-vars "ADMIN_POST_KEY=$ADMIN_POST_KEY,GALLERY_ACCESS_PASSWORD=$GALLERY_ACCESS_PASSWORD,DATA_STORAGE_PATH=/app/storage" `
     --add-volume "name=storage,type=cloud-storage,bucket=lricbc-web-storage" `
     --add-volume-mount "volume=storage,mount-path=/app/storage" `
     --min-instances 1

@@ -1,10 +1,9 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getGalleryEvent } from "@/lib/local-gallery";
+import { getGalleryEvent, toPublicGalleryEvent } from "@/lib/local-gallery";
 import GalleryDetailView from "@/components/GalleryDetailView";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 export const dynamic = 'force-dynamic';
 
@@ -27,15 +26,12 @@ export default async function GalleryEventPage({ params }: { params: Promise<{ i
     );
   }
 
-  // Redirect to Google Photos if link is available
-  if (event.googlePhotosUrl) {
-    redirect(event.googlePhotosUrl);
-  }
-
+  // The real googlePhotosUrl stays server-side; GalleryDetailView only gets
+  // hasGooglePhotosAlbum and fetches the actual link through the password gate.
   return (
     <main className="min-h-screen flex flex-col">
       <Navbar />
-      <GalleryDetailView event={event} />
+      <GalleryDetailView event={toPublicGalleryEvent(event)} />
       <Footer />
     </main>
   );
