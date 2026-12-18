@@ -63,7 +63,7 @@ export const SCHEDULE: ScheduleItem[] = [
 export const PRIVATE_PATHS = ['/admin', '/api/'];
 
 // Pages with photos of church members. Kept out of search and AI indexes.
-export const NOINDEX_PATHS = ['/gallery'];
+export const NOINDEX_PATHS = ['/gallery', '/checkin'];
 
 export function isWorshipProgram(id: string): boolean {
   return id.includes('worship-program');

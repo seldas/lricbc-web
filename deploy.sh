@@ -85,7 +85,7 @@ echo -e "\033[0;33mBuilding and deploying to Cloud Run...\033[0m"
     --port 3000 \
     --allow-unauthenticated \
     --platform managed \
-    --set-env-vars "ADMIN_POST_KEY=$ADMIN_POST_KEY,GALLERY_ACCESS_PASSWORD=$GALLERY_ACCESS_PASSWORD,DATA_STORAGE_PATH=/app/storage" \
+    --update-env-vars "ADMIN_POST_KEY=$ADMIN_POST_KEY,GALLERY_ACCESS_PASSWORD=$GALLERY_ACCESS_PASSWORD,DATA_STORAGE_PATH=/app/storage,CHECKIN_SHEET_ID=$CHECKIN_SHEET_ID" \
     --add-volume "name=storage,type=cloud-storage,bucket=lricbc-web-storage" \
     --add-volume-mount "volume=storage,mount-path=/app/storage" \
     --min-instances 1

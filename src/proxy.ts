@@ -9,7 +9,7 @@ import { isBlockedBot, isScriptClient } from '@/lib/bots';
 //   Sunday visitors often share the church Wi-Fi IP.
 // - Tells every crawler not to index the photo gallery, admin pages or APIs.
 
-const NOINDEX_PREFIXES = ['/gallery', '/admin', '/api/'];
+const NOINDEX_PREFIXES = ['/gallery', '/checkin', '/admin', '/api/'];
 
 // Simple in-memory sliding window. Cloud Run keeps at least one warm instance,
 // so this catches bursts from a single client; it is not a global limit.
