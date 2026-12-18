@@ -32,7 +32,9 @@
   "hero": {
     "title": "Welcome to Immanuel",
     "subtitle": "A home for faith, fellowship, and growth in Christ.",
-    "cta": "Join Our Service"
+    "cta": "Join Our Service",
+    "checkin": "Check In",
+    "checkinNow": "Check in: {{name}}"
   },
   "welcome": {
     "quote": "\"A city on a hill cannot be hidden\" (Matthew 5:14b). We pray that the Lord will use Little Rock Immanuel Chinese Baptist Church so that this \"city on a hill\" can \"rise like the sun in its strength\" (Judges 5:31), shining brightly for the Lord in this new era, illuminating those around us, and bringing glory to God.",
@@ -410,6 +412,8 @@
     "givingDesc": "Support our mission and ministry through online giving and other contributions.",
     "viewUpdates": "View Updates →",
     "viewGallery": "View Gallery →",
-    "supportNow": "Support Now →"
+    "supportNow": "Support Now →",
+    "checkinDesc": "Check in for Sunday worship, Sunday school, Friday Bible study and prayer meetings.",
+    "checkinNow": "Check In →"
   }
 }

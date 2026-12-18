@@ -1,6 +1,7 @@
 import { getRandomGalleryEvents, toPublicGalleryEvent, type PublicGalleryEvent } from '@/lib/local-gallery';
 import HomeReelsExperience from '@/components/HomeReelsExperience';
 import { pageMetadata } from "@/lib/seo";
+import { defaultCategories } from '@/lib/checkin/categories';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,5 +42,8 @@ export default async function Home() {
     };
   });
 
-  return <HomeReelsExperience events={reelEvents} />;
+  // The gathering happening now (church time), so the hero can push check-in.
+  const activeGathering = defaultCategories()[0] ?? null;
+
+  return <HomeReelsExperience events={reelEvents} activeGathering={activeGathering} />;
 }

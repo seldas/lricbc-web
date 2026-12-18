@@ -17,6 +17,7 @@ import Footer from '@/components/Footer';
 import EventReelSlide from '@/components/EventReelSlide';
 import { requestGooglePhotosAccess } from '@/lib/gallery-actions';
 import type { PublicGalleryEvent } from '@/lib/local-gallery';
+import type { CheckinCategoryId } from '@/lib/checkin/categories';
 
 const ERROR_KEYS: Record<string, string> = {
   invalid_password: 'gallery.passwordIncorrect',
@@ -27,10 +28,12 @@ const ERROR_KEYS: Record<string, string> = {
 
 interface HomeReelsExperienceProps {
   events: PublicGalleryEvent[];
+  activeGathering: CheckinCategoryId | null;
 }
 
-export default function HomeReelsExperience({ events }: HomeReelsExperienceProps) {
-  const { t } = useTranslation('common');
+export default function HomeReelsExperience({ events, activeGathering }: HomeReelsExperienceProps) {
+  const { t, i18n } = useTranslation('common');
+  const checkinHref = i18n.language === 'en' ? '/checkin?lang=en' : '/checkin';
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -193,7 +196,7 @@ export default function HomeReelsExperience({ events }: HomeReelsExperienceProps
           data-section-index={0}
           className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden [&>section]:min-h-[100dvh] [&>section]:pt-16"
         >
-          <Hero />
+          <Hero activeGathering={activeGathering} checkinHref={checkinHref} />
 
           {events.length > 0 && (
             <button
@@ -276,7 +279,7 @@ export default function HomeReelsExperience({ events }: HomeReelsExperienceProps
 
           {/* Featured Sections Preview */}
           <section className="container mx-auto px-6 py-12 sm:py-20">
-            <div className="grid gap-8 sm:gap-12 md:grid-cols-3">
+            <div className="grid gap-8 sm:gap-12 md:grid-cols-2 lg:grid-cols-4">
               <Link
                 href="/updates"
                 className="space-y-5 text-center group cursor-pointer p-6 sm:p-8 rounded-[2rem] hover:bg-white/70 transition-all border border-transparent hover:border-sky-100 hover:shadow-lg"
@@ -322,6 +325,22 @@ export default function HomeReelsExperience({ events }: HomeReelsExperienceProps
                 </p>
                 <div className="text-primary font-bold uppercase tracking-widest text-xs sm:text-sm">
                   {t('reels.supportNow')}
+                </div>
+              </Link>
+
+              <Link
+                href={checkinHref}
+                className="space-y-5 text-center group cursor-pointer p-6 sm:p-8 rounded-[2rem] hover:bg-white/70 transition-all border border-transparent hover:border-sky-100 hover:shadow-lg"
+              >
+                <div className="h-1.5 w-10 bg-sky-200 mx-auto transition-all group-hover:w-20 group-hover:bg-sky-400 rounded-full" />
+                <h3 className="text-2xl sm:text-3xl font-light tracking-widest uppercase text-sky-900 transition-colors group-hover:text-primary">
+                  {t('hero.checkin')}
+                </h3>
+                <p className="text-sky-700/70 font-light leading-relaxed text-base">
+                  {t('reels.checkinDesc')}
+                </p>
+                <div className="text-primary font-bold uppercase tracking-widest text-xs sm:text-sm">
+                  {t('reels.checkinNow')}
                 </div>
               </Link>
             </div>
