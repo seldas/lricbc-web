@@ -9,7 +9,7 @@ import { CHECKIN_CATEGORIES, type CheckinCategoryId } from '@/lib/checkin/catego
 import type { HomepageEvent } from '@/types/special-event';
 
 const TITLE_FONT = '"Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif';
-const SLIDE_MS = 5000;
+const SLIDE_MS = 5000; // for slides without a playing clip
 
 interface VideoHeroProps {
   event: HomepageEvent;
@@ -24,32 +24,50 @@ export default function VideoHero({ event, activeGathering = null, checkinHref =
   const { t, i18n } = useTranslation('common');
   const isEn = i18n.language === 'en';
   const slides = event.slides ?? [];
+  const slideCount = slides.length;
   const [index, setIndex] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const clipRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
-  useEffect(() => {
-    if (!autoPlay || slides.length < 2) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), SLIDE_MS);
-    return () => clearInterval(timer);
-  }, [autoPlay, slides.length]);
-
-  // Clips load one at a time, when their slide comes up. Until one plays, or if
-  // it can't, the slide's image shows instead.
+  // A clip plays to its end before the next slide. The timer covers slides
+  // without a clip, and clips that can't load or get stuck. Clips load one at a
+  // time, when their slide comes up; until then the slide's image shows.
   useEffect(() => {
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const advance = autoPlay && slideCount > 1 && !reducedMotion;
+    const next = () => setIndex((i) => (i + 1) % slideCount);
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stopTimer = () => clearTimeout(timer);
+    const startTimer = () => {
+      stopTimer();
+      if (advance) timer = setTimeout(next, SLIDE_MS);
+    };
+    startTimer();
+
     clipRefs.current.forEach((video, i) => {
-      if (!video) return;
-      if (i !== index) {
-        video.pause();
-        return;
-      }
-      if (!video.src) video.src = video.dataset.src ?? '';
-      video.play().catch(() => {});
+      if (i !== index) video?.pause();
     });
-  }, [index]);
+    const video = clipRefs.current[index];
+    if (!video || reducedMotion || connection?.saveData) return stopTimer;
+
+    // A slide the visitor picked stays, so its clip repeats.
+    video.loop = !advance;
+    video.addEventListener('playing', stopTimer);
+    video.addEventListener('waiting', startTimer);
+    video.addEventListener('ended', next);
+    if (!video.src) video.src = video.dataset.src ?? '';
+    if (video.paused) video.currentTime = 0;
+    video.play().catch(() => {});
+
+    return () => {
+      stopTimer();
+      video.removeEventListener('playing', stopTimer);
+      video.removeEventListener('waiting', startTimer);
+      video.removeEventListener('ended', next);
+    };
+  }, [index, autoPlay, slideCount]);
 
   const gathering = CHECKIN_CATEGORIES.find((c) => c.id === activeGathering);
   const checkinLabel = gathering
@@ -89,7 +107,6 @@ export default function VideoHero({ event, activeGathering = null, checkinHref =
                 }}
                 data-src={slide.clip}
                 muted
-                loop
                 playsInline
                 preload="none"
                 aria-hidden

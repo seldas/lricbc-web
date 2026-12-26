@@ -38,7 +38,7 @@ For a first screen built around a video, use `slides` instead of `poster`. The p
       text_zh: "..."
 ```
 
-`clip` is a short silent MP4 (about 5 seconds, under 1 MB) that plays over its image. Visitors who ask for reduced motion or data saving only see the image. Use a new filename when a clip changes.
+`clip` is a short silent MP4 (about 5 seconds, under 1 MB) that plays over its image, to its end, before the next slide. Visitors who ask for reduced motion or data saving only see the image. Use a new filename when a clip changes.
 
 Full example: `content/special-events/2027-01-01-new-year-blessing.md`. To preview another day locally, open `http://localhost:3000/?date=2027-01-02`; the live site ignores `date`.
 
