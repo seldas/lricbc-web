@@ -10,7 +10,8 @@
     "gmail-auth": "tsx scripts/gmail-auth.ts",
     "fetch-updates": "tsx scripts/fetch-emails.ts",
     "gcs-auth": "tsx scripts/gcs-auth.ts",
-    "sync-content": "tsx scripts/sync-content.ts"
+    "sync-content": "tsx scripts/sync-content.ts",
+    "site-stats": "tsx scripts/site-stats.ts"
   },
   "dependencies": {
     "@google-cloud/local-auth": "^3.0.1",
