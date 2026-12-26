@@ -26,6 +26,22 @@ homepage:
 
 Full example: `content/special-events/2026-12-31-new-years-eve-dumpling-night.md`.
 
+For a first screen built around a video, use `slides` instead of `poster`. The pictures fade into each other, each with its own line of text, and the main button opens `watch_url`. The bottom of each picture fades out, which hides burned-in subtitles.
+
+```yaml
+  watch_url: "https://www.youtube.com/watch?v=..."
+  watch_length: "6:43"
+  slides:
+    - image: "https://i.ytimg.com/vi/.../maxres1.jpg"
+      text_en: "..."
+      clip: "/announcements/....mp4"   # optional
+      text_zh: "..."
+```
+
+`clip` is a short silent MP4 (about 5 seconds, under 1 MB) that plays over its image. Visitors who ask for reduced motion or data saving only see the image. Use a new filename when a clip changes.
+
+Full example: `content/special-events/2027-01-01-new-year-blessing.md`. To preview another day locally, open `http://localhost:3000/?date=2027-01-02`; the live site ignores `date`.
+
 ## Announcements and images
 
 Images go in `public/announcements/` and are used as `/announcements/<file>`. Browsers may cache them for a year, so give a changed image a new filename.

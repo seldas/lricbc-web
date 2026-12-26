@@ -31,7 +31,13 @@ function toHighResGooglePhotoUrl(url: string): string {
   return url;
 }
 
-export default async function Home() {
+// Local preview only: /?date=2027-01-02 shows the first screen for that day.
+function previewDate(date: string | string[] | undefined): Date | undefined {
+  if (process.env.NODE_ENV === 'production') return undefined;
+  return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T18:00:00Z`) : undefined;
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ date?: string | string[] }> }) {
   const randomEvents = (await getRandomGalleryEvents(RANDOM_ALBUMS_COUNT)).map(toPublicGalleryEvent);
 
   const reelEvents: PublicGalleryEvent[] = randomEvents.map((event) => {
@@ -47,7 +53,7 @@ export default async function Home() {
   const activeGathering = defaultCategories()[0] ?? null;
 
   // During a special event the first screen becomes that event's own layout.
-  const homepageEvent = await getHomepageEvent();
+  const homepageEvent = await getHomepageEvent(previewDate((await searchParams).date));
 
   return (
     <HomeReelsExperience

@@ -14,6 +14,7 @@ import {
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import EventHero from '@/components/EventHero';
+import VideoHero from '@/components/VideoHero';
 import Footer from '@/components/Footer';
 import EventReelSlide from '@/components/EventReelSlide';
 import { requestGooglePhotosAccess } from '@/lib/gallery-actions';
@@ -202,7 +203,9 @@ export default function HomeReelsExperience({ events, activeGathering, homepageE
           data-section-index={0}
           className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden [&>section]:min-h-[100dvh] [&>section]:pt-16"
         >
-          {homepageEvent ? (
+          {homepageEvent?.slides ? (
+            <VideoHero event={homepageEvent} activeGathering={activeGathering} checkinHref={checkinHref} />
+          ) : homepageEvent ? (
             <EventHero event={homepageEvent} activeGathering={activeGathering} checkinHref={checkinHref} />
           ) : (
             <Hero activeGathering={activeGathering} checkinHref={checkinHref} />

@@ -4,7 +4,7 @@ import matter from 'gray-matter';
 import { remark } from 'remark';
 import html from 'remark-html';
 import { getStoragePath } from './storage-paths';
-import { HomepageEvent, SpecialEvent } from '@/types/special-event';
+import { HomepageEvent, HomepageSlide, SpecialEvent } from '@/types/special-event';
 import { churchClock } from '@/lib/checkin/categories';
 import { CHURCH } from '@/lib/site';
 
@@ -16,6 +16,19 @@ function getDirectory() {
 function toDateString(value: unknown): string {
   const text = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '');
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : '';
+}
+
+function parseSlides(value: unknown): HomepageSlide[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const slides = value
+    .filter((s) => s && typeof s === 'object' && s.image)
+    .map((s) => ({
+      image: String(s.image),
+      clip: s.clip ? String(s.clip) : undefined,
+      text_en: String(s.text_en ?? ''),
+      text_zh: String(s.text_zh ?? ''),
+    }));
+  return slides.length > 0 ? slides : undefined;
 }
 
 function parseHomepage(data: Record<string, unknown>, slug: string): HomepageEvent | undefined {
@@ -44,6 +57,9 @@ function parseHomepage(data: Record<string, unknown>, slug: string): HomepageEve
     background: text(h.background, '#0c4a6e'),
     text: text(h.text, '#ffffff'),
     accent: text(h.accent, '#fbbf24'),
+    slides: parseSlides(h.slides),
+    watch_url: h.watch_url ? String(h.watch_url) : undefined,
+    watch_length: h.watch_length ? String(h.watch_length) : undefined,
   };
 }
 
