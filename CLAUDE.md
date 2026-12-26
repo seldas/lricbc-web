@@ -12,6 +12,7 @@ Next.js 16 App Router, React 19, Tailwind CSS 4, TypeScript. Runs on Google Clou
 | Deploy, roll back, logs, production settings | `docs/deployment.md` |
 | Events, announcements, testimonies, gallery, check-in | `docs/content.md` |
 | Sync Google Photos albums | `.claude/skills/update-gallery/SKILL.md` |
+| Refresh the website numbers dashboard | `.claude/skills/update-dashboard/SKILL.md` |
 
 ## Facts that are easy to get wrong
 
