@@ -18,8 +18,10 @@ export interface RclResult {
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+// Calendar days, not 24-hour steps: a day is 23 or 25 hours long when daylight
+// saving time changes, and adding milliseconds would land on 11 PM or 1 AM.
 function addDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * MS_PER_DAY);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
 function daysBetween(a: Date, b: Date): number {

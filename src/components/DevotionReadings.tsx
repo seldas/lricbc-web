@@ -8,9 +8,12 @@ import { getReadingsForDate, getWeekSunday } from "@/lib/rcl";
 import { buildBibleGatewayUrl } from "@/lib/bible-link";
 import { translateReference } from "@/lib/bible-book-names-zh";
 
-type VerseEntry = { verse: number; text: string };
+type VerseEntry = { verse: number; verseEnd?: number; text: string };
 type ReadingText = { en: VerseEntry[][]; zh: VerseEntry[][] };
 type ReadingTextData = Record<string, ReadingText | null>;
+
+// "6", or "6-8" where the translation joins several verses into one.
+const verseLabel = (v: VerseEntry) => (v.verseEnd ? `${v.verse}-${v.verseEnd}` : v.verse);
 
 // Psalms read as poetry - one verse per line. Everything else reads as
 // prose - verses flow together within a paragraph, each marked with a
@@ -24,7 +27,7 @@ function ReadingPassage({ blocks, isPsalm }: { blocks: VerseEntry[][]; isPsalm: 
           <div key={i} className="space-y-1">
             {block.map((v, vi) => (
               <p key={vi} className="flex gap-2 text-sm sm:text-base leading-relaxed text-slate-600">
-                <span className="w-5 flex-shrink-0 text-right text-[10px] font-bold text-sky-500 mt-1">{v.verse}</span>
+                <span className="w-5 flex-shrink-0 text-right text-[10px] font-bold text-sky-500 mt-1">{verseLabel(v)}</span>
                 <span>{v.text}</span>
               </p>
             ))}
@@ -40,7 +43,7 @@ function ReadingPassage({ blocks, isPsalm }: { blocks: VerseEntry[][]; isPsalm: 
         <p key={i} className="text-sm sm:text-base leading-relaxed text-slate-600">
           {block.map((v, vi) => (
             <span key={vi}>
-              <sup className="mr-0.5 text-[10px] font-bold text-sky-500">{v.verse}</sup>
+              <sup className="mr-0.5 text-[10px] font-bold text-sky-500">{verseLabel(v)}</sup>
               {v.text}{' '}
             </span>
           ))}

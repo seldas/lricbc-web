@@ -19,13 +19,32 @@ interface BollsVerse {
   text: string;
 }
 
+// bolls.life answers 429 when asked too fast: space the requests out, and on
+// a 429 wait before trying again.
+const REQUEST_GAP_MS = 150;
+const MAX_ATTEMPTS = 6;
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+let nextSlot = 0;
+
+async function politeFetch(url: string): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const wait = nextSlot - Date.now();
+    nextSlot = Math.max(nextSlot, Date.now()) + REQUEST_GAP_MS;
+    if (wait > 0) await sleep(wait);
+    const res = await fetch(url);
+    if (res.status !== 429 || attempt === MAX_ATTEMPTS) return res;
+    const seconds = Number(res.headers.get('retry-after')) || 5 * attempt;
+    nextSlot = Math.max(nextSlot, Date.now() + seconds * 1000);
+  }
+}
+
 const chapterCache = new Map<string, Promise<BollsVerse[]>>();
 
 // bolls.life's CUV text has a space after every single character (an
 // artifact of how it was digitized) - collapse those away entirely for
 // Chinese; for WEB, just collapse runs of whitespace down to one space.
 function stripHtml(text: string, isCJK: boolean): string {
-  const noTags = text.replace(/<[^>]+>/g, '');
+  const noTags = text.replace(/<[^>]+>/g, '').replace(/[{}]/g, '');
   return isCJK ? noTags.replace(/\s+/g, '').trim() : noTags.replace(/\s+/g, ' ').trim();
 }
 
@@ -34,7 +53,7 @@ async function fetchChapter(translation: string, bookId: number, chapter: number
   if (!chapterCache.has(key)) {
     const promise = (async () => {
       const url = `https://bolls.life/get-text/${translation}/${bookId}/${chapter}/`;
-      const res = await fetch(url);
+      const res = await politeFetch(url);
       if (!res.ok) throw new Error(`${url} -> ${res.status}`);
       const verses = (await res.json()) as BollsVerse[];
       const isCJK = translation === 'CUV';
@@ -47,8 +66,14 @@ async function fetchChapter(translation: string, bookId: number, chapter: number
 
 export interface VerseEntry {
   verse: number;
+  // Last verse number when the translation prints several verses as one.
+  verseEnd?: number;
   text: string;
 }
+
+// The CUV joins some verses (Psalm 8:6-8, for example). bolls.life puts the
+// whole text in the first one and a lone "a" in the others.
+const JOINED_TO_PREVIOUS = 'a';
 
 // Resolves segments (which may have null start/end meaning "to the edge
 // of the chapter") against actually-fetched chapters, dedupes overlapping
@@ -78,6 +103,11 @@ async function assembleBlocks(translation: string, bookId: number, segments: Ref
       const key = `${seg.chapter}:${v.verse}`;
       if (seen.has(key)) continue;
       seen.add(key);
+      if (v.text === JOINED_TO_PREVIOUS) {
+        const previous = currentBlock[currentBlock.length - 1];
+        if (previous) previous.verseEnd = v.verse;
+        continue;
+      }
       currentBlock.push({ verse: v.verse, text: v.text });
     }
   }
@@ -97,6 +127,7 @@ async function main() {
 
   console.log(`Fetching text for ${allRefs.size} unique references...`);
   const result: Record<string, { en: VerseEntry[][]; zh: VerseEntry[][] } | null> = {};
+  const failed: string[] = [];
   let done = 0;
 
   for (const ref of allRefs) {
@@ -115,17 +146,23 @@ async function main() {
       result[ref] = { en, zh };
     } catch (err) {
       console.error(`FAILED: "${ref}" ->`, err);
-      result[ref] = null;
+      failed.push(ref);
     }
     done++;
     if (done % 25 === 0) console.log(`  ${done}/${allRefs.size}`);
+  }
+
+  // Writing now would blank out readings that are fine in the current file.
+  if (failed.length > 0) {
+    console.error(`\nError: ${failed.length} readings failed. Nothing was written; run it again later.`);
+    process.exit(1);
   }
 
   const outPath = path.join(__dirname, '..', 'src', 'data', 'rcl-readings-text.json');
   fs.writeFileSync(outPath, JSON.stringify(result));
 
   const nullCount = Object.values(result).filter(v => v === null).length;
-  console.log(`\nDone. ${allRefs.size - nullCount} with text, ${nullCount} unavailable (apocrypha/failed).`);
+  console.log(`\nDone. ${allRefs.size - nullCount} with text, ${nullCount} unavailable (apocrypha).`);
   console.log(`Written to ${outPath}`);
 }
 
