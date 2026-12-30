@@ -65,3 +65,14 @@ Images go in `public/announcements/` and are used as `/announcements/<file>`. Br
 `/checkin` stores households, members and check-ins in one Google Sheet, which the Cloud Run service account edits. Admins may edit rows but must not rename or reorder the columns. Category ids in `src/lib/checkin/categories.ts` are stored in the sheet; change labels, not ids.
 
 The sheet contains names and phone numbers. Do not copy its data or its ID into the repo, logs or chat.
+
+## Hymn slides
+
+`/hymns` is for the worship team: choose the week's songs, check the slides, download a PowerPoint. It is not linked from the menu and is hidden from search engines.
+
+- **Access:** the team signs in with `WORSHIP_TEAM_KEY` and can add songs. Changing or deleting a stored song also needs `ADMIN_POST_KEY`. With no `WORSHIP_TEAM_KEY` set, the page is closed.
+- **Storage:** one JSON file per song in `hymns/` in the bucket, written directly by the site. The content sync does not touch this folder. Lyrics are copyrighted: keep them out of Git, issues and logs.
+- **New songs:** paste lyrics, or upload `.pptx`, `.docx` or `.txt`. The file is read in the browser and is not sent to the server. Slides whose lyrics are pictures must be typed in.
+- **Many songs at once:** "Import a song file" takes `{"hymns": [ ... ]}`, where each song has the fields of `HymnDraft` in `src/lib/hymns/types.ts`. Songs already stored are skipped.
+- **Licence number:** `HYMN_CCLI_LICENSE` in `src/lib/site.ts`, printed on every title slide.
+- **Templates:** `src/lib/hymns/slides.ts`. The preview and the PowerPoint are drawn from the same description, so change it there only.

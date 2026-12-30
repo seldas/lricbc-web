@@ -47,6 +47,12 @@ if (-not $GALLERY_ACCESS_PASSWORD) {
     exit 1
 }
 
+# Left out when empty, so the value already in production is kept.
+$WORSHIP_TEAM_KEY_VAR = ""
+if ($env:WORSHIP_TEAM_KEY) {
+    $WORSHIP_TEAM_KEY_VAR = ",WORSHIP_TEAM_KEY=$env:WORSHIP_TEAM_KEY"
+}
+
 # Build and deploy using Cloud Build
 Write-Host "Building and deploying to Cloud Run..." -ForegroundColor Yellow
 # NOTE: Ensure the Google Cloud Storage bucket 'lricbc-web-storage' exists.
@@ -58,7 +64,7 @@ Write-Host "Building and deploying to Cloud Run..." -ForegroundColor Yellow
     --port 3000 `
     --allow-unauthenticated `
     --platform managed `
-    --update-env-vars "ADMIN_POST_KEY=$ADMIN_POST_KEY,GALLERY_ACCESS_PASSWORD=$GALLERY_ACCESS_PASSWORD,DATA_STORAGE_PATH=/app/storage,CHECKIN_SHEET_ID=$env:CHECKIN_SHEET_ID" `
+    --update-env-vars "ADMIN_POST_KEY=$ADMIN_POST_KEY,GALLERY_ACCESS_PASSWORD=$GALLERY_ACCESS_PASSWORD,DATA_STORAGE_PATH=/app/storage,CHECKIN_SHEET_ID=$env:CHECKIN_SHEET_ID$WORSHIP_TEAM_KEY_VAR" `
     --add-volume "name=storage,type=cloud-storage,bucket=lricbc-web-storage" `
     --add-volume-mount "volume=storage,mount-path=/app/storage" `
     --min-instances 1

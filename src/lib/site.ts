@@ -62,8 +62,11 @@ export const SCHEDULE: ScheduleItem[] = [
 // Pages that crawlers should never visit.
 export const PRIVATE_PATHS = ['/admin', '/api/'];
 
-// Pages with photos of church members. Kept out of search and AI indexes.
-export const NOINDEX_PATHS = ['/gallery', '/checkin'];
+// Pages with photos of church members, and team tools. Kept out of search and AI indexes.
+export const NOINDEX_PATHS = ['/gallery', '/checkin', '/hymns'];
+
+// Church Copyright License number, printed on every song's title slide.
+export const HYMN_CCLI_LICENSE = '22347814';
 
 export function isWorshipProgram(id: string): boolean {
   return id.includes('worship-program');

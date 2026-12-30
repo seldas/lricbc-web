@@ -48,6 +48,8 @@ pending/
 fetch_raw/
 public/gallery/metadata.json
 content/
+# Hymn lyrics (copyrighted; production stores them in Cloud Storage)
+/hymns/
 
 # Claude Code local settings/session files
 .claude/*
