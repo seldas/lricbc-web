@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Calendar, Play, Images, X, Sparkles, ArrowRight } from "lucide-react";
-import type { PublicGalleryEvent } from "@/lib/local-gallery";
+import type { GalleryListEvent } from "@/lib/local-gallery";
 import EventReelSlide from "@/components/EventReelSlide";
 import { requestGooglePhotosAccess } from "@/lib/gallery-actions";
 
@@ -25,17 +25,7 @@ function withGooglePhotoWidth(url: string, width: number): string {
   return url;
 }
 
-function samplePhotos(images: string[], maxCount: number): string[] {
-  if (images.length <= maxCount) return images;
-  const sampled: string[] = [];
-  const step = (images.length - 1) / (maxCount - 1);
-  for (let i = 0; i < maxCount; i++) {
-    sampled.push(images[Math.round(i * step)]);
-  }
-  return sampled;
-}
-
-export default function GalleryList({ initialEvents }: { initialEvents: PublicGalleryEvent[] }) {
+export default function GalleryList({ initialEvents }: { initialEvents: GalleryListEvent[] }) {
   const { t, i18n } = useTranslation('common');
   const [filter, setFilter] = useState<'all' | string>('all');
   const [searchQuery, setSearchQuery] = useState("");
@@ -43,7 +33,7 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Full-screen Memory Reel modal state
-  const [reelEvent, setReelEvent] = useState<PublicGalleryEvent | null>(null);
+  const [reelEvent, setReelEvent] = useState<GalleryListEvent | null>(null);
 
   // Shared Google Photos password modal state (used from inside Reel modal)
   const [modalEventId, setModalEventId] = useState<string | null>(null);
@@ -54,8 +44,8 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
   const langSuffix = i18n.language === 'en' ? 'en' : 'zh';
   const locale = i18n.language === 'en' ? 'en-US' : 'zh-TW';
 
-  const getTitle = (event: PublicGalleryEvent) =>
-    (event[`title_${langSuffix}` as keyof PublicGalleryEvent] as string) || event.title_en;
+  const getTitle = (event: GalleryListEvent) =>
+    (event[`title_${langSuffix}` as keyof GalleryListEvent] as string) || event.title_en;
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
@@ -79,8 +69,8 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [reelEvent, modalEventId]);
 
-  const openReel = useCallback((event: PublicGalleryEvent) => {
-    const sampled = samplePhotos(event.images, 8).map((u) => withGooglePhotoWidth(u, 1440));
+  const openReel = useCallback((event: GalleryListEvent) => {
+    const sampled = event.images.map((u) => withGooglePhotoWidth(u, 1440));
     setReelEvent({
       ...event,
       thumbnail: sampled[0] || withGooglePhotoWidth(event.thumbnail, 1440),
@@ -151,7 +141,7 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
 
   // Group remaining events by year (descending)
   const groupedByYear = useMemo(() => {
-    const map = new Map<string, PublicGalleryEvent[]>();
+    const map = new Map<string, GalleryListEvent[]>();
     gridEvents.forEach((event) => {
       const yr = event.date
         ? new Date(`${event.date}T00:00:00`).getFullYear().toString()
@@ -203,7 +193,7 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
                 placeholder={t('gallery.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-9 h-10 text-sm rounded-xl border-sky-100 bg-sky-50/40 focus-visible:bg-white focus-visible:ring-sky-200"
+                className="w-full pl-10 pr-9 h-10 text-base sm:text-sm rounded-xl border-sky-100 bg-sky-50/40 focus-visible:bg-white focus-visible:ring-sky-200"
               />
               {searchQuery && (
                 <button
@@ -339,7 +329,7 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
 
                   <p className="inline-flex items-center gap-1.5 text-sm text-sky-700/80 font-medium">
                     <Images className="h-4 w-4 text-sky-500" />
-                    {t('gallery.photosCount', { count: featuredEvent.images.length })}
+                    {t('gallery.photosCount', { count: featuredEvent.photoCount })}
                   </p>
                 </div>
 
@@ -434,7 +424,7 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
                             {/* Photo count pill */}
                             <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] font-medium">
                               <Images className="h-3 w-3 text-sky-300" />
-                              {event.images.length}
+                              {event.photoCount}
                             </span>
 
                             {/* Quick Play Reel button */}
@@ -478,7 +468,7 @@ export default function GalleryList({ initialEvents }: { initialEvents: PublicGa
 
                             <div className="pt-2.5 flex items-center justify-between border-t border-slate-100 text-xs">
                               <span className="text-slate-400 font-medium">
-                                {t('gallery.photosCount', { count: event.images.length })}
+                                {t('gallery.photosCount', { count: event.photoCount })}
                               </span>
                               <span className="text-sky-600 font-semibold group-hover:translate-x-0.5 transition-transform">
                                 {t('gallery.viewAlbum')} →

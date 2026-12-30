@@ -6,7 +6,7 @@ import crypto from 'crypto';
 import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { isValidAdminKey } from './admin-key';
-import { getGalleryEvents, getGalleryAlbumUrl, toPublicGalleryEvent } from './local-gallery';
+import { getGalleryAlbumUrl, getGallerySummaries } from './local-gallery';
 import {
   ensureGalleryMetadataStorage,
   getGalleryMetadataStoragePath,
@@ -16,7 +16,7 @@ import {
 export async function getGalleriesAction() {
   // Public/unauthenticated caller (the admin page itself has no login gate on
   // load) - never hand back real googlePhotosUrl values here.
-  return (await getGalleryEvents()).map(toPublicGalleryEvent);
+  return getGallerySummaries();
 }
 
 const GALLERY_PASSWORD = process.env.GALLERY_ACCESS_PASSWORD;

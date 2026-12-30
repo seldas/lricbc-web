@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import AdminBackLink from "@/components/AdminBackLink";
 import { useState, useEffect } from "react";
 import { addGalleryEvent, getGalleriesAction } from "@/lib/gallery-actions";
-import { GalleryEvent } from "@/lib/local-gallery";
+import type { GallerySummary } from "@/lib/local-gallery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -16,7 +16,7 @@ import Link from "next/link";
 
 export default function AdminGalleryPage() {
   const [status, setStatus] = useState<{ type: 'idle' | 'loading' | 'success' | 'error', message?: string }>({ type: 'idle' });
-  const [galleries, setGalleries] = useState<GalleryEvent[]>([]);
+  const [galleries, setGalleries] = useState<GallerySummary[]>([]);
   const [isLoadingGalleries, setIsLoadingGalleries] = useState(true);
 
   useEffect(() => {
@@ -50,25 +50,25 @@ export default function AdminGalleryPage() {
     <main className="min-h-screen flex flex-col bg-slate-50/50">
       <Navbar />
       
-      <section className="py-20 flex-grow container mx-auto px-4">
-        <div className="max-w-6xl mx-auto space-y-16">
+      <section className="py-8 md:py-20 flex-grow container mx-auto px-4">
+        <div className="max-w-6xl mx-auto space-y-8 md:space-y-16">
           <AdminBackLink />
           
           <div className="text-center space-y-4">
-            <h1 className="text-5xl md:text-7xl font-light text-sky-950 tracking-tight">Gallery Management</h1>
-            <p className="text-2xl text-sky-600/60 font-light italic">Create and manage your church&rsquo;s digital memories.</p>
+            <h1 className="text-4xl md:text-7xl font-light text-sky-950 tracking-tight">Gallery Management</h1>
+            <p className="text-lg md:text-2xl text-sky-600/60 font-light italic">Create and manage your church&rsquo;s digital memories.</p>
           </div>
 
           <div className="grid lg:grid-cols-5 gap-12 items-start">
             
             {/* Form Section */}
-            <div className="lg:col-span-3 space-y-8">
+            <div className="min-w-0 lg:col-span-3 space-y-8">
               <form onSubmit={async (event) => {
                 event.preventDefault();
                 const formData = new FormData(event.currentTarget);
                 await handleSubmit(formData);
               }}>
-                <Card className="rounded-[3.5rem] shadow-2xl border-none overflow-hidden bg-white p-8 md:p-12 space-y-10">
+                <Card className="rounded-3xl md:rounded-[3.5rem] shadow-2xl border-none overflow-hidden bg-white p-5 md:p-12 space-y-6 md:space-y-10">
                   <div className="flex items-center gap-4 mb-2">
                     <div className="p-3 bg-sky-100 rounded-2xl">
                       <Plus className="h-6 w-6 text-sky-600" />
@@ -77,7 +77,7 @@ export default function AdminGalleryPage() {
                   </div>
 
                   {/* Admin Protection */}
-                  <div className="bg-amber-50/50 p-8 rounded-[2.5rem] border border-amber-100 space-y-4">
+                  <div className="bg-amber-50/50 p-5 md:p-8 rounded-3xl md:rounded-[2.5rem] border border-amber-100 space-y-4">
                     <div className="flex items-center gap-3 text-amber-700 font-black uppercase tracking-widest text-sm">
                       <Lock className="h-4 w-4" />
                       <span>Security Authorization</span>
@@ -87,7 +87,7 @@ export default function AdminGalleryPage() {
                       type="password" 
                       required 
                       placeholder="Enter Admin Passcode" 
-                      className="bg-white border-amber-200 py-8 text-2xl rounded-2xl focus-visible:ring-amber-300"
+                      className="bg-white border-amber-200 py-7 text-lg md:py-8 md:text-2xl rounded-2xl focus-visible:ring-amber-300"
                     />
                   </div>
 
@@ -151,7 +151,7 @@ export default function AdminGalleryPage() {
                   <Button 
                     type="submit" 
                     disabled={status.type === 'loading'}
-                    className="w-full py-10 text-2xl font-bold rounded-full bg-sky-600 hover:bg-sky-700 transition-all shadow-xl shadow-sky-100"
+                    className="w-full py-7 text-lg md:py-10 md:text-2xl font-bold rounded-full bg-sky-600 hover:bg-sky-700 transition-all shadow-xl shadow-sky-100"
                   >
                     {status.type === 'loading' ? "Creating Gallery..." : "Create Gallery Album"}
                   </Button>
@@ -160,7 +160,7 @@ export default function AdminGalleryPage() {
             </div>
 
             {/* List Section */}
-            <div className="lg:col-span-2 space-y-8">
+            <div className="min-w-0 lg:col-span-2 space-y-8">
               <div className="flex items-center justify-between border-b border-sky-100 pb-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-sky-100 rounded-2xl">
