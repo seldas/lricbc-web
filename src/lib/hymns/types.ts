@@ -14,6 +14,13 @@ export interface HymnSection {
   lines: LyricLine[];
 }
 
+// Topics to browse by. Labels are in locales/*/common.json under hymns.tags.
+export const HYMN_TAGS = [
+  'praise', 'thanks', 'cross', 'grace', 'trust', 'consecration', 'prayer',
+  'spirit', 'fellowship', 'mission', 'communion', 'christmas', 'easter',
+] as const;
+export type HymnTag = (typeof HYMN_TAGS)[number];
+
 export interface HymnDraft {
   titleZh: string;
   titleEn: string;
@@ -24,6 +31,9 @@ export interface HymnDraft {
   sections: HymnSection[];
   /** Section ids in singing order. A chorus is stored once and repeated here. */
   order: string[];
+  tags: HymnTag[];
+  /** Sundays it was sung, YYYY-MM-DD, from old decks. Newer dates come from the worship programs. */
+  sung: string[];
 }
 
 export interface Hymn extends HymnDraft {
@@ -31,8 +41,14 @@ export interface Hymn extends HymnDraft {
   updatedAt: string;
 }
 
-/** What the page receives: `search` holds simplified, traditional, English and pinyin forms of the title. */
-export type HymnListItem = Hymn & { search: string };
+export type HymnListItem = Hymn & {
+  /** Simplified, traditional, English and pinyin forms of the title. */
+  search: string;
+  /** A to Z by pinyin, or # for anything else. */
+  initial: string;
+  /** Latest Sunday it was sung, or '' when not known. */
+  lastSung: string;
+};
 
 export const SECTION_TYPES: SectionType[] = ['verse', 'chorus', 'bridge', 'other'];
 

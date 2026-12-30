@@ -9,33 +9,30 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { lyricsToText, parseLyrics } from '@/lib/hymns/parse';
 import { readLyricsFile, slidesToLyrics } from '@/lib/hymns/read-file';
-import { buildHymnSlides, type TemplateId } from '@/lib/hymns/slides';
-import type { Hymn, HymnDraft, HymnListItem } from '@/lib/hymns/types';
-import SlidePreview from './SlidePreview';
-import { sendJson } from './api';
+import { buildHymnSlides } from '@/lib/hymns/slides';
+import { HYMN_TAGS, type Hymn, type HymnDraft, type HymnTag } from '@/lib/hymns/types';
+import SlidePreview from '@/app/hymns/SlidePreview';
+import { sendJson } from '@/app/hymns/api';
 
 interface Props {
   /** The stored song to change, or null for a new one. */
   hymn: Hymn | null;
-  initialTitle: string;
-  template: TemplateId;
-  onSaved: (hymn: HymnListItem) => void;
-  onDeleted: (id: string) => void;
+  adminKey: string;
+  /** After saving or deleting. */
+  onDone: () => void;
   onCancel: () => void;
 }
 
-const HAN = /\p{Script=Han}/u;
-
-export default function SongEditor({ hymn, initialTitle, template, onSaved, onDeleted, onCancel }: Props) {
+export default function SongEditor({ hymn, adminKey, onDone, onCancel }: Props) {
   const { t } = useTranslation('common');
-  const [titleZh, setTitleZh] = useState(hymn?.titleZh ?? (HAN.test(initialTitle) ? initialTitle : ''));
-  const [titleEn, setTitleEn] = useState(hymn?.titleEn ?? (HAN.test(initialTitle) ? '' : initialTitle));
+  const [titleZh, setTitleZh] = useState(hymn?.titleZh ?? '');
+  const [titleEn, setTitleEn] = useState(hymn?.titleEn ?? '');
   const [credits, setCredits] = useState(hymn?.credits ?? '');
   const [copyright, setCopyright] = useState(hymn?.copyright ?? '');
+  const [tags, setTags] = useState<HymnTag[]>(hymn?.tags ?? []);
   const [lyrics, setLyrics] = useState(hymn ? lyricsToText(hymn.sections, hymn.order) : '');
   const [deck, setDeck] = useState<{ number: number; text: string }[] | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
-  const [adminKey, setAdminKey] = useState('');
   const [busy, setBusy] = useState<'reading' | 'saving' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,9 +41,9 @@ export default function SongEditor({ hymn, initialTitle, template, onSaved, onDe
   const parsed = useMemo(() => parseLyrics(lyrics), [lyrics]);
   const draft: HymnDraft = {
     titleZh: titleZh.trim(), titleEn: titleEn.trim(), credits: credits.trim(), copyright: copyright.trim(),
-    sections: parsed.sections, order: parsed.order,
+    sections: parsed.sections, order: parsed.order, tags, sung: hymn?.sung ?? [],
   };
-  const slides = parsed.sections.length > 0 ? buildHymnSlides(draft, parsed.order, template) : [];
+  const slides = parsed.sections.length > 0 ? buildHymnSlides(draft, parsed.order, 'dark') : [];
 
   async function handleFile(file: File) {
     setBusy('reading');
@@ -85,7 +82,6 @@ export default function SongEditor({ hymn, initialTitle, template, onSaved, onDe
   function explain(status: string): string {
     if (status === 'wrong_key') return t('hymns.wrongAdminKey');
     if (status === 'rate_limited') return t('hymns.rateLimited');
-    if (status === 'signed_out') return t('hymns.signedOut');
     return t('hymns.failed');
   }
 
@@ -95,23 +91,22 @@ export default function SongEditor({ hymn, initialTitle, template, onSaved, onDe
     if (draft.sections.length === 0) return setError(t('hymns.needLyrics'));
     setBusy('saving');
     const result = hymn
-      ? await sendJson<{ hymn: HymnListItem }>('PUT', `/api/hymns/${hymn.id}`, { adminKey, hymn: draft })
-      : await sendJson<{ added: HymnListItem[] }>('POST', '/api/hymns', { hymns: [draft] });
+      ? await sendJson('PUT', `/api/admin/hymns/${hymn.id}`, { adminKey, hymn: draft })
+      : await sendJson<{ added: number }>('POST', '/api/admin/hymns', { adminKey, hymns: [draft] });
     setBusy(null);
     if (result.status !== 'ok') return setError(explain(result.status));
-    const saved = 'hymn' in result ? result.hymn : result.added[0];
-    if (!saved) return setError(t('hymns.duplicate'));
-    onSaved(saved);
+    if ('added' in result && result.added === 0) return setError(t('hymns.duplicate'));
+    onDone();
   }
 
   async function remove() {
     if (!hymn || !window.confirm(t('hymns.confirmDelete'))) return;
     setError(null);
     setBusy('saving');
-    const result = await sendJson('DELETE', `/api/hymns/${hymn.id}`, { adminKey });
+    const result = await sendJson('DELETE', `/api/admin/hymns/${hymn.id}`, { adminKey });
     setBusy(null);
     if (result.status !== 'ok') return setError(explain(result.status));
-    onDeleted(hymn.id);
+    onDone();
   }
 
   const field = 'rounded-xl bg-white';
@@ -145,6 +140,25 @@ export default function SongEditor({ hymn, initialTitle, template, onSaved, onDe
             <Textarea id="hymn-copyright" className={field} rows={2} value={copyright} maxLength={500} aria-describedby="hymn-copyright-hint" onChange={(e) => setCopyright(e.target.value)} />
             <p id="hymn-copyright-hint" className="text-sm text-slate-600">{t('hymns.copyrightHint')}</p>
           </div>
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">{t('hymns.topics')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {HYMN_TAGS.map((tag) => (
+                <Button
+                  key={tag}
+                  type="button"
+                  size="sm"
+                  variant={tags.includes(tag) ? 'default' : 'outline'}
+                  aria-pressed={tags.includes(tag)}
+                  className="min-h-10"
+                  onClick={() => setTags((list) => (list.includes(tag) ? list.filter((x) => x !== tag) : [...list, tag]))}
+                >
+                  {t(`hymns.tags.${tag}`)}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
 
           <div className="space-y-2">
             <input
@@ -200,14 +214,6 @@ export default function SongEditor({ hymn, initialTitle, template, onSaved, onDe
             </div>
           </div>
 
-          {hymn && (
-            <div className="space-y-2">
-              <Label htmlFor="hymn-admin-key">{t('hymns.adminKey')}</Label>
-              <Input id="hymn-admin-key" type="password" autoComplete="off" required className={field} value={adminKey} onChange={(e) => setAdminKey(e.target.value)} />
-              <p className="text-sm text-slate-600">{t('hymns.adminHelp')}</p>
-            </div>
-          )}
-
           {error && <p role="alert" className="text-red-700">{error}</p>}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" className="min-h-11" disabled={busy !== null}>
@@ -215,7 +221,7 @@ export default function SongEditor({ hymn, initialTitle, template, onSaved, onDe
             </Button>
             <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>{t('hymns.cancel')}</Button>
             {hymn && (
-              <Button type="button" variant="ghost" className="min-h-11 text-red-700" disabled={busy !== null || !adminKey} onClick={() => void remove()}>{t('hymns.delete')}</Button>
+              <Button type="button" variant="ghost" className="min-h-11 text-red-700" disabled={busy !== null} onClick={() => void remove()}>{t('hymns.delete')}</Button>
             )}
           </div>
         </form>
