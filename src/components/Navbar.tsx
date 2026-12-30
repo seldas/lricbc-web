@@ -41,7 +41,7 @@ export default function Navbar({ variant = 'light' }: { variant?: 'light' | 'dar
           : 'bg-white/30 backdrop-blur-md border-b border-white/50'
       }`}
     >
-      <div className="container mx-auto flex h-20 items-center justify-between px-8">
+      <div className="container mx-auto flex h-20 items-center justify-between px-4 sm:px-8">
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center space-x-2 group">
             <div className="relative h-12 w-12">

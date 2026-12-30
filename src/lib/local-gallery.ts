@@ -34,6 +34,24 @@ export function toPublicGalleryEvent(event: GalleryEvent): PublicGalleryEvent {
   return { ...rest, hasGooglePhotosAlbum: Boolean(googlePhotosUrl) };
 }
 
+export type GalleryListEvent = PublicGalleryEvent & { photoCount: number };
+
+const LIST_PHOTOS = 8;
+
+// The album list shows a cover and an 8-photo reel per album, so it gets 8
+// evenly spaced photos and the total, not the address of every photo.
+export function toGalleryListEvent(event: GalleryEvent): GalleryListEvent {
+  const { images } = event;
+  const step = (images.length - 1) / (LIST_PHOTOS - 1);
+  return {
+    ...toPublicGalleryEvent(event),
+    photoCount: images.length,
+    images: images.length <= LIST_PHOTOS
+      ? images
+      : Array.from({ length: LIST_PHOTOS }, (_, i) => images[Math.round(i * step)]),
+  };
+}
+
 interface MetadataItem {
   id: string;
   title_en: string;
@@ -57,6 +75,23 @@ export async function getGalleryAlbumUrl(id: string): Promise<string | null> {
     return metadata.find(m => m.id === id)?.googlePhotosUrl || null;
   } catch {
     return null;
+  }
+}
+
+export type GallerySummary = Pick<MetadataItem, 'id' | 'title_en' | 'title_zh' | 'date' | 'category'>;
+
+// Titles and dates only, for the admin list. Reads no photos, so it does not
+// wait for every Google Photos album to answer.
+export async function getGallerySummaries(): Promise<GallerySummary[]> {
+  await ensureGalleryMetadataStorage();
+  try {
+    const metadata: MetadataItem[] = JSON.parse(fs.readFileSync(getGalleryMetadataReadPath(), 'utf8'));
+    return metadata
+      .map(({ id, title_en, title_zh, date, category }) => ({ id, title_en, title_zh, date, category }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+  } catch (e) {
+    console.error('Error reading gallery metadata', e);
+    return [];
   }
 }
 

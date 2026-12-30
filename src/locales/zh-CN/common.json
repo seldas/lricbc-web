@@ -530,5 +530,21 @@
     "replace": "覆蓋詩歌庫裡已有的同名詩歌",
     "importBadSong": "檔案裡第 {{n}} 首格式不正確，整個檔案都沒有匯入。",
     "songCount": "共 {{count}} 首"
+  },
+  "admin": {
+    "title": "管理總覽",
+    "intro": "請選擇要使用的功能。",
+    "back": "返回管理總覽",
+    "groups": {
+      "team": { "title": "同工", "access": "使用教會共用口令。" },
+      "admin": { "title": "管理員", "access": "使用管理員密碼。" }
+    },
+    "tools": {
+      "hymns": { "title": "詩歌投影片", "text": "選好本週的詩歌，下載 PowerPoint。" },
+      "gallery": { "title": "教會相簿", "text": "瀏覽活動相簿，輸入口令可看完整相簿。" },
+      "post": { "title": "發佈公告", "text": "發佈或刪除公告和海報。" },
+      "galleryAdmin": { "title": "相簿管理", "text": "在教會相簿加入新的相簿。" },
+      "hymnsAdmin": { "title": "詩歌庫管理", "text": "匯入、加入和修改詩歌。" }
+    }
   }
 }

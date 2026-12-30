@@ -530,5 +530,21 @@
     "replace": "Replace songs that are already stored",
     "importBadSong": "Song {{n}} in the file is not valid. Nothing was imported.",
     "songCount": "{{count}} songs"
+  },
+  "admin": {
+    "title": "Site tools",
+    "intro": "Choose what you want to do.",
+    "back": "All site tools",
+    "groups": {
+      "team": { "title": "Ministry team", "access": "Uses the shared church passcode." },
+      "admin": { "title": "Administrators", "access": "Uses the admin passcode." }
+    },
+    "tools": {
+      "hymns": { "title": "Hymn slides", "text": "Choose this week's songs and download the PowerPoint." },
+      "gallery": { "title": "Photo gallery", "text": "Browse event albums. The passcode opens the full album." },
+      "post": { "title": "Announcements", "text": "Publish or delete announcements and posters." },
+      "galleryAdmin": { "title": "Manage albums", "text": "Add an album to the photo gallery." },
+      "hymnsAdmin": { "title": "Hymn library", "text": "Import, add and correct songs." }
+    }
   }
 }

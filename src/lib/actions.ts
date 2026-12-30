@@ -101,9 +101,14 @@ ${content_zh}
   }
 }
 
+export type PostListItem = Pick<PostData, 'id' | 'publishedAt' | 'title_zh' | 'title_en' | 'type'>;
+
 export async function getPosts() {
   try {
-    const posts = getSortedPostsData();
+    // Only what the list shows. The full bulletins add over 1 MB to the page.
+    const posts: PostListItem[] = getSortedPostsData().map(
+      ({ id, publishedAt, title_zh, title_en, type }) => ({ id, publishedAt, title_zh, title_en, type }),
+    );
     return { success: true, posts };
   } catch (e) {
     console.error(e);

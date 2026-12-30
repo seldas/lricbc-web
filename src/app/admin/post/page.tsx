@@ -2,10 +2,10 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AdminBackLink from "@/components/AdminBackLink";
 import Image from "next/image";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { createAnnouncement, getPosts, deletePosts } from "@/lib/actions";
-import { PostData } from "@/lib/local-content";
+import { createAnnouncement, getPosts, deletePosts, type PostListItem } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,7 +30,7 @@ export default function AdminPostPage() {
   const [modalError, setModalError] = useState<string | null>(null);
 
   // Post management state
-  const [posts, setPosts] = useState<PostData[]>([]);
+  const [posts, setPosts] = useState<PostListItem[]>([]);
   const [selectedPosts, setSelectedPosts] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -197,15 +197,16 @@ export default function AdminPostPage() {
     <main className="min-h-screen flex flex-col bg-sky-50/30">
       <Navbar />
       
-      <section className="py-20 flex-grow container mx-auto px-4">
-        <div className="max-w-4xl mx-auto space-y-12">
+      <section className="py-8 md:py-20 flex-grow container mx-auto px-4">
+        <div className="max-w-4xl mx-auto space-y-8 md:space-y-12">
+          <AdminBackLink />
           <div className="text-center space-y-4">
-            <h1 className="text-5xl md:text-7xl font-light text-sky-950">Post Announcement</h1>
-            <p className="text-2xl text-sky-600/60 font-light italic">Create a new church announcement directly to the website.</p>
+            <h1 className="text-4xl md:text-7xl font-light text-sky-950">Post Announcement</h1>
+            <p className="text-lg md:text-2xl text-sky-600/60 font-light italic">Create a new church announcement directly to the website.</p>
           </div>
 
           <form ref={formRef} onSubmit={triggerCreate}>
-            <Card className="rounded-[3.5rem] shadow-2xl border-none overflow-hidden bg-white/80 backdrop-blur-xl p-8 md:p-12 space-y-12">
+            <Card className="rounded-3xl md:rounded-[3.5rem] shadow-2xl border-none overflow-hidden bg-white/80 md:backdrop-blur-xl p-5 md:p-12 space-y-8 md:space-y-12">
               
               {/* Type Toggle */}
               <div className="flex bg-sky-50 p-2 rounded-[2rem] w-full max-w-2xl mx-auto relative z-10">
@@ -239,11 +240,11 @@ export default function AdminPostPage() {
                   <div className="space-y-8">
                     <div className="space-y-4">
                       <Label className="text-xs font-black uppercase tracking-[0.2em] text-sky-500 pl-2">標題 (中文)</Label>
-                      <Input name="title_zh" required={postType === 'text'} placeholder="例如：本週五團契聚會" className="py-8 text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
+                      <Input name="title_zh" required={postType === 'text'} placeholder="例如：本週五團契聚會" className="py-7 text-lg md:py-8 md:text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
                     </div>
                     <div className="space-y-4">
                       <Label className="text-xs font-black uppercase tracking-[0.2em] text-sky-500 pl-2">內容 (中文)</Label>
-                      <Textarea name="content_zh" required={postType === 'text'} placeholder="請輸入公告內容..." className="min-h-[300px] p-6 text-xl rounded-[2rem] border-sky-100 focus-visible:ring-sky-200" />
+                      <Textarea name="content_zh" required={postType === 'text'} placeholder="請輸入公告內容..." className="min-h-[180px] md:min-h-[300px] p-4 md:p-6 text-lg md:text-xl rounded-[2rem] border-sky-100 focus-visible:ring-sky-200" />
                     </div>
                   </div>
 
@@ -251,11 +252,11 @@ export default function AdminPostPage() {
                   <div className="space-y-8">
                     <div className="space-y-4">
                       <Label className="text-xs font-black uppercase tracking-[0.2em] text-sky-500 pl-2">Title (English)</Label>
-                      <Input name="title_en" placeholder="e.g. This Friday Fellowship (optional)" className="py-8 text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
+                      <Input name="title_en" placeholder="e.g. This Friday Fellowship (optional)" className="py-7 text-lg md:py-8 md:text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
                     </div>
                     <div className="space-y-4">
                       <Label className="text-xs font-black uppercase tracking-[0.2em] text-sky-500 pl-2">Content (English)</Label>
-                      <Textarea name="content_en" placeholder="Enter announcement content... (optional)" className="min-h-[300px] p-6 text-xl rounded-[2rem] border-sky-100 focus-visible:ring-sky-200" />
+                      <Textarea name="content_en" placeholder="Enter announcement content... (optional)" className="min-h-[180px] md:min-h-[300px] p-4 md:p-6 text-lg md:text-xl rounded-[2rem] border-sky-100 focus-visible:ring-sky-200" />
                     </div>
                   </div>
                 </div>
@@ -264,11 +265,11 @@ export default function AdminPostPage() {
                   <div className="grid md:grid-cols-2 gap-8">
                     <div className="space-y-4">
                       <Label className="text-xs font-black uppercase tracking-[0.2em] text-sky-500 pl-2">標題 (中文)</Label>
-                      <Input name="title_zh" required={postType === 'image'} placeholder="例如：特別主日崇拜海報" className="py-8 text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
+                      <Input name="title_zh" required={postType === 'image'} placeholder="例如：特別主日崇拜海報" className="py-7 text-lg md:py-8 md:text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
                     </div>
                     <div className="space-y-4">
                       <Label className="text-xs font-black uppercase tracking-[0.2em] text-sky-500 pl-2">Title (English)</Label>
-                      <Input name="title_en" placeholder="e.g. Special Service Poster (optional)" className="py-8 text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
+                      <Input name="title_en" placeholder="e.g. Special Service Poster (optional)" className="py-7 text-lg md:py-8 md:text-xl rounded-2xl border-sky-100 focus-visible:ring-sky-200" />
                     </div>
                   </div>
 
@@ -280,7 +281,7 @@ export default function AdminPostPage() {
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
                       className={cn(
-                        "border-4 border-dashed rounded-[2.5rem] p-12 text-center space-y-6 transition-all cursor-pointer group",
+                        "border-4 border-dashed rounded-3xl md:rounded-[2.5rem] p-6 md:p-12 text-center space-y-6 transition-all cursor-pointer group",
                         isDragging 
                           ? "border-sky-500 bg-sky-100 scale-[1.02] ring-4 ring-sky-100" 
                           : "border-sky-100 hover:bg-sky-50"
@@ -330,20 +331,20 @@ export default function AdminPostPage() {
               <Button 
                 type="submit" 
                 disabled={status.type === 'loading'}
-                className="w-full py-12 text-3xl font-bold rounded-full bg-sky-600 hover:bg-sky-700 transition-all shadow-2xl heavenly-glow"
+                className="w-full py-7 text-lg md:py-12 md:text-3xl font-bold rounded-full bg-sky-600 hover:bg-sky-700 transition-all shadow-2xl heavenly-glow"
               >
                 {status.type === 'loading' ? "Posting..." : "Publish Announcement"}
-                <Send className="ml-4 h-8 w-8" />
+                <Send className="ml-2 size-5 md:ml-4 md:size-8" />
               </Button>
             </Card>
           </form>
 
           {/* Post Management Section */}
-          <div className="space-y-8 mt-24">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-4xl font-light text-sky-950">Manage Posts</h2>
-                <p className="text-xl text-sky-600/60 font-light italic">View and remove existing announcements from the website.</p>
+          <div className="space-y-6 md:space-y-8 mt-12 md:mt-24">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="text-3xl md:text-4xl font-light text-sky-950">Manage Posts</h2>
+                <p className="text-base md:text-xl text-sky-600/60 font-light italic">View and remove existing announcements from the website.</p>
               </div>
               <div className="flex gap-4">
                 <Button 
@@ -416,10 +417,10 @@ export default function AdminPostPage() {
                           }}
                         />
                       </th>
-                      <th className="p-4 w-32 text-xs font-black uppercase tracking-widest text-sky-500">Date</th>
+                      <th className="p-3 md:p-4 w-28 md:w-32 text-xs font-black uppercase tracking-widest text-sky-500">Date</th>
                       <th className="p-4 text-xs font-black uppercase tracking-widest text-sky-500">Title (中文)</th>
-                      <th className="p-4 text-xs font-black uppercase tracking-widest text-sky-500">Title (EN)</th>
-                      <th className="p-4 w-24 text-xs font-black uppercase tracking-widest text-sky-500">Type</th>
+                      <th className="hidden md:table-cell p-4 text-xs font-black uppercase tracking-widest text-sky-500">Title (EN)</th>
+                      <th className="hidden md:table-cell p-4 w-24 text-xs font-black uppercase tracking-widest text-sky-500">Type</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-sky-50">
@@ -448,9 +449,9 @@ export default function AdminPostPage() {
                               <span className="text-[10px] text-slate-400 font-mono truncate">{post.id}</span>
                             </div>
                           </td>
-                          <td className="p-3 text-sm font-medium text-slate-700 truncate">{post.title_zh}</td>
-                          <td className="p-3 text-sm font-medium text-slate-700 truncate">{post.title_en}</td>
-                          <td className="p-3">
+                          <td className="p-3 text-sm font-medium text-slate-700"><span className="line-clamp-2 md:line-clamp-1">{post.title_zh}</span></td>
+                          <td className="hidden md:table-cell p-3 text-sm font-medium text-slate-700 truncate">{post.title_en}</td>
+                          <td className="hidden md:table-cell p-3">
                             <span className={cn(
                               "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase",
                               post.type === 'image' ? "bg-amber-100 text-amber-700" : "bg-sky-100 text-sky-700"
@@ -467,7 +468,7 @@ export default function AdminPostPage() {
               
               {/* Pagination Controls */}
               {posts.length > postsPerPage && (
-                <div className="p-4 bg-sky-50/30 border-t border-sky-50 flex items-center justify-between">
+                <div className="p-4 bg-sky-50/30 border-t border-sky-50 flex flex-wrap items-center justify-center md:justify-between gap-3">
                   <p className="text-xs text-slate-500">
                     Showing <span className="font-bold">{(currentPage - 1) * postsPerPage + 1}</span> to <span className="font-bold">{Math.min(currentPage * postsPerPage, posts.length)}</span> of <span className="font-bold">{posts.length}</span> posts
                   </p>
@@ -546,13 +547,13 @@ export default function AdminPostPage() {
       {/* Passcode Modal */}
       {isPasscodeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/80 backdrop-blur-2xl animate-in fade-in duration-500">
-          <Card className="max-w-md w-full rounded-[3.5rem] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.15)] p-12 space-y-10 animate-in zoom-in-95 duration-500 border-none bg-white relative">
+          <Card className="max-w-md w-full max-h-full overflow-y-auto rounded-3xl md:rounded-[3.5rem] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.15)] p-6 md:p-12 space-y-6 md:space-y-10 animate-in zoom-in-95 duration-500 border-none bg-white relative">
             <div className="text-center space-y-6">
               <div className="bg-amber-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto border border-amber-100 shadow-inner">
                 <Lock className="h-10 w-10 text-amber-500" />
               </div>
               <div className="space-y-2">
-                <h3 className="text-4xl font-light text-sky-950">Confirm Action</h3>
+                <h3 className="text-3xl md:text-4xl font-light text-sky-950">Confirm Action</h3>
                 <p className="text-slate-400 font-light italic text-sm">Please verify your identity to {pendingAction === 'delete' ? `permanently remove ${selectedPosts.length} selected post(s)` : 'publish this new announcement'}.</p>
               </div>
             </div>
@@ -577,7 +578,7 @@ export default function AdminPostPage() {
                   onKeyDown={(e) => e.key === 'Enter' && handleActionWithPasscode()}
                   placeholder="Passcode" 
                   className={cn(
-                    "py-10 text-3xl rounded-[2rem] border-sky-50 text-center focus-visible:ring-amber-200 transition-all bg-sky-50/30 placeholder:text-sky-200 font-mono",
+                    "py-8 text-2xl md:py-10 md:text-3xl rounded-[2rem] border-sky-50 text-center focus-visible:ring-amber-200 transition-all bg-sky-50/30 placeholder:text-sky-200 font-mono",
                     modalError && "border-red-200 bg-red-50/50 text-red-600 focus-visible:ring-red-200"
                   )}
                 />
@@ -588,7 +589,7 @@ export default function AdminPostPage() {
                   onClick={handleActionWithPasscode}
                   disabled={!modalPasscode || status.type === 'loading' || isDeleting}
                   className={cn(
-                    "w-full py-10 text-2xl font-bold rounded-full transition-all shadow-xl heavenly-glow border-2",
+                    "w-full py-7 text-lg md:py-10 md:text-2xl font-bold rounded-full transition-all shadow-xl heavenly-glow border-2",
                     pendingAction === 'delete' 
                       ? "bg-white text-red-500 border-red-50 hover:bg-red-50" 
                       : "bg-white text-sky-600 border-sky-50 hover:bg-sky-50"

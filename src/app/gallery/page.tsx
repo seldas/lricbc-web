@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getGalleryEvents, toPublicGalleryEvent } from "@/lib/local-gallery";
+import { getGalleryEvents, toGalleryListEvent } from "@/lib/local-gallery";
 import GalleryList from "@/components/GalleryList";
 import { pageMetadata } from "@/lib/seo";
 
@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function GalleryPage() {
-  const events = (await getGalleryEvents()).map(toPublicGalleryEvent);
+  const events = (await getGalleryEvents()).map(toGalleryListEvent);
 
   return (
     <main className="min-h-screen flex flex-col">

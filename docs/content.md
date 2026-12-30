@@ -46,6 +46,8 @@ Full example: `content/special-events/2027-01-01-new-year-blessing.md`. To previ
 
 Images go in `public/announcements/` and are used as `/announcements/<file>`. Browsers may cache them for a year, so give a changed image a new filename.
 
+`/admin` lists the staff tools; the small gear in the footer opens it. It has no login, so it must only hold links: each tool asks for its own passcode. Add new tools to `GROUPS` in `src/app/admin/page.tsx`.
+
 `/admin/post` creates and deletes announcements and `/admin/gallery` adds albums, using the admin key. They write **directly to the bucket**, so those changes are not on anyone's machine until pulled.
 
 ## Outreach and testimonies
@@ -68,7 +70,7 @@ The sheet contains names and phone numbers. Do not copy its data or its ID into 
 
 ## Hymn slides
 
-`/hymns` is for the worship team: choose the week's songs, check the slides, download a PowerPoint. It is not linked from the menu and is hidden from search engines.
+`/hymns` is for the worship team: choose the week's songs, check the slides, download a PowerPoint. It is linked from `/admin`, not from the menu, and is hidden from search engines.
 
 - **Access:** the team signs in with `WORSHIP_TEAM_KEY` and can only read songs. Songs are added, changed and deleted at `/admin/hymns` with `ADMIN_POST_KEY`. With no `WORSHIP_TEAM_KEY` set, the page is closed.
 - **Storage:** one JSON file per song in `hymns/` in the bucket, written directly by the site. The content sync does not touch this folder. Lyrics are copyrighted: keep them out of Git, issues and logs.
