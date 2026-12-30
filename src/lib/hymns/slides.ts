@@ -5,6 +5,8 @@ import type { HymnDraft, LyricLine } from './types';
 // and by pptx.ts in the download. Positions are inches on a 13.333 x 7.5 page,
 // sizes are points.
 
+type SlideSong = Pick<HymnDraft, 'titleZh' | 'titleEn' | 'credits' | 'copyright' | 'sections'>;
+
 export const SLIDE_W = 13.333;
 export const SLIDE_H = 7.5;
 export const SLIDE_FONT = 'Microsoft JhengHei';
@@ -89,7 +91,7 @@ function lyricParts(lines: LyricLine[], zhColor: string, enColor: string): TextP
   });
 }
 
-function titleSlide(hymn: HymnDraft): Slide {
+function titleSlide(hymn: SlideSong): Slide {
   const navy = '1F3864';
   const titles: TextPart[] = [];
   if (hymn.titleZh) titles.push({ text: hymn.titleZh, size: fitWidth([hymn.titleZh], 54, 32), color: navy, bold: true });
@@ -114,7 +116,7 @@ function titleSlide(hymn: HymnDraft): Slide {
   };
 }
 
-export function buildHymnSlides(hymn: HymnDraft, order: string[], templateId: TemplateId): Slide[] {
+export function buildHymnSlides(hymn: SlideSong, order: string[], templateId: TemplateId): Slide[] {
   const template = TEMPLATES[templateId];
   const pages = order.flatMap((id) => {
     const section = hymn.sections.find((s) => s.id === id);

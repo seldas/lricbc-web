@@ -54,7 +54,7 @@ There is no automated test suite. Verify by linting, building, and opening the c
 - `src/lib/storage-paths.ts` resolves content paths: repo root locally, the mounted bucket (`DATA_STORAGE_PATH`) in production. Always use `getStoragePath()` for content.
 - `src/lib/local-content.ts` weekly updates. `special-event-content.ts`, `outreach-content.ts`, `testimony-content.ts` for the others.
 - `src/lib/checkin/` Sunday check-in, stored in Google Sheets.
-- `src/lib/hymns/` the worship team's slide maker at `/hymns`. Songs are JSON files in the bucket under `hymns/`.
+- `src/lib/hymns/` the worship team's slide maker at `/hymns`; songs are managed at `/admin/hymns`. Songs are JSON files in the bucket under `hymns/`.
 - `src/data/rcl-*.json` weekly scripture, generated. Do not edit by hand.
 
 ## Conventions

@@ -5,11 +5,12 @@ import path from 'path';
 import { Converter } from 'opencc-js/t2cn';
 import { pinyin } from 'pinyin-pro';
 import { getStoragePath } from '@/lib/storage-paths';
-import { SECTION_TYPES, type Hymn, type HymnDraft, type HymnListItem, type HymnSection } from './types';
+import { enKey, readSungDates, zhKey } from './sung';
+import { HYMN_TAGS, SECTION_TYPES, type Hymn, type HymnDraft, type HymnListItem, type HymnSection } from './types';
 
 // One JSON file per song in hymns/, in the private bucket. The folder is
 // outside content/ on purpose: the content sync overwrites the bucket with
-// local copies and would undo songs added on the website.
+// local copies and would undo changes made at /admin/hymns.
 
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const toSimplified = Converter({ from: 'tw', to: 'cn' });
@@ -60,19 +61,28 @@ export function cleanDraft(input: unknown): HymnDraft | null {
   }
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id) => sections.some((s) => s.id === id)).slice(0, 80);
   if (sections.length === 0 || order.length === 0) return null;
-  return { titleZh, titleEn, credits: oneLine(raw.credits, 300), copyright: text(raw.copyright, 500), sections, order };
+  const tags = HYMN_TAGS.filter((t) => Array.isArray(raw.tags) && raw.tags.includes(t));
+  const dates = (Array.isArray(raw.sung) ? raw.sung : []).filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const sung = [...new Set<string>(dates)].sort().slice(-200);
+  return { titleZh, titleEn, credits: oneLine(raw.credits, 300), copyright: text(raw.copyright, 500), sections, order, tags, sung };
 }
 
-function withSearch(hymn: Hymn): HymnListItem {
-  const syllables = pinyin(hymn.titleZh, { toneType: 'none', type: 'array', nonZh: 'removed' });
+function toListItem(hymn: Hymn, programs: Map<string, string[]>): HymnListItem {
+  // zhKey first: a dictionary reads 祢 as mi, but in a hymn it is ni.
+  const syllables = pinyin(zhKey(hymn.titleZh), { toneType: 'none', type: 'array', nonZh: 'removed' });
   const search = [
     hymn.titleZh,
     toSimplified(hymn.titleZh),
+    // Without punctuation, so 聖哉聖哉 finds 聖哉，聖哉，聖哉.
+    hymn.titleZh.replace(/[^\p{Script=Han}]/gu, ''),
+    zhKey(hymn.titleZh),
     hymn.titleEn,
     syllables.join(''),
     syllables.map((s) => s[0]).join(''),
   ].join('\n').toLowerCase();
-  return { ...hymn, search };
+  const first = (syllables[0] ?? hymn.titleEn).charAt(0).toUpperCase();
+  const sung = [...hymn.sung, ...(programs.get(zhKey(hymn.titleZh)) ?? []), ...(programs.get(enKey(hymn.titleEn)) ?? [])];
+  return { ...hymn, search, initial: /[A-Z]/.test(first) ? first : '#', lastSung: sung.sort().at(-1) ?? '' };
 }
 
 async function readHymn(file: string): Promise<Hymn | null> {
@@ -86,7 +96,20 @@ async function readHymn(file: string): Promise<Hymn | null> {
   }
 }
 
-export async function listHymns(): Promise<HymnListItem[]> {
+// Reading hundreds of small files from the bucket is slow, so each server
+// instance keeps the list for a minute. Changes made here clear it at once.
+const CACHE_MS = 60_000;
+let cache: { at: number; list: Promise<HymnListItem[]> } | null = null;
+
+export function listHymns({ fresh = false } = {}): Promise<HymnListItem[]> {
+  if (!fresh && cache && Date.now() - cache.at < CACHE_MS) return cache.list;
+  const list = readAll();
+  cache = { at: Date.now(), list };
+  list.catch(() => { cache = null; });
+  return list;
+}
+
+async function readAll(): Promise<HymnListItem[]> {
   let names: string[];
   try {
     names = await fs.readdir(hymnDir());
@@ -95,39 +118,47 @@ export async function listHymns(): Promise<HymnListItem[]> {
     throw error;
   }
   const files = names.filter((n) => n.endsWith('.json') && ID.test(n.slice(0, -5)));
-  const hymns = await Promise.all(files.map((n) => readHymn(path.join(hymnDir(), n))));
-  return hymns.filter((h) => h !== null).map(withSearch);
+  const [programs, hymns] = await Promise.all([
+    readSungDates(),
+    Promise.all(files.map((n) => readHymn(path.join(hymnDir(), n)))),
+  ]);
+  return hymns.filter((h) => h !== null).map((h) => toListItem(h, programs));
 }
 
 const serialize = (draft: HymnDraft, updatedAt: string) => `${JSON.stringify({ ...draft, updatedAt }, null, 2)}\n`;
 
-/** Null when a song with the same titles is already stored; it is never overwritten here. */
-export async function createHymn(draft: HymnDraft): Promise<HymnListItem | null> {
+/** Stores a song. One with the same titles is left alone unless `replace` is set. */
+export async function createHymn(draft: HymnDraft, replace: boolean): Promise<'added' | 'replaced' | 'skipped'> {
   const id = makeId(draft.titleZh, draft.titleEn);
-  const updatedAt = new Date().toISOString();
+  const file = path.join(hymnDir(), `${id}.json`);
+  const content = serialize(draft, new Date().toISOString());
   await fs.mkdir(hymnDir(), { recursive: true });
   try {
-    await fs.writeFile(path.join(hymnDir(), `${id}.json`), serialize(draft, updatedAt), { flag: 'wx' });
+    await fs.writeFile(file, content, { flag: 'wx' });
+    cache = null;
+    return 'added';
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return null;
-    throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }
-  return withSearch({ ...draft, id, updatedAt });
+  if (!replace) return 'skipped';
+  await fs.writeFile(file, content);
+  cache = null;
+  return 'replaced';
 }
 
-/** Null when there is no such song. The id stays the same even if the title changes. */
-export async function updateHymn(id: string, draft: HymnDraft): Promise<HymnListItem | null> {
+/** False when there is no such song. The id stays the same even if the title changes. */
+export async function updateHymn(id: string, draft: HymnDraft): Promise<boolean> {
   const file = hymnFile(id);
-  if (!file) return null;
-  const updatedAt = new Date().toISOString();
+  if (!file) return false;
   try {
     await fs.access(file);
-    await fs.writeFile(file, serialize(draft, updatedAt));
+    await fs.writeFile(file, serialize(draft, new Date().toISOString()));
+    cache = null;
+    return true;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
     throw error;
   }
-  return withSearch({ ...draft, id, updatedAt });
 }
 
 export async function deleteHymn(id: string): Promise<boolean> {
@@ -135,6 +166,7 @@ export async function deleteHymn(id: string): Promise<boolean> {
   if (!file) return false;
   try {
     await fs.unlink(file);
+    cache = null;
     return true;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;

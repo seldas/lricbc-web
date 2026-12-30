@@ -1,10 +1,12 @@
 import 'server-only';
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
+import { isValidAdminKey } from '@/lib/admin-key';
 import { clientIp } from '@/lib/checkin/guard';
 
-// The worship team shares one key, WORSHIP_TEAM_KEY. It allows reading the
-// lyrics and adding songs. Changing or deleting a song needs ADMIN_POST_KEY.
+// The worship team shares one key, WORSHIP_TEAM_KEY. It only allows reading
+// the songs. Adding, changing or deleting them needs ADMIN_POST_KEY.
 
 const COOKIE = 'hymns_session';
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
@@ -73,4 +75,12 @@ export function recordFailure(request: Request): void {
   if (failures.size > 5000) failures.clear();
   const ip = clientIp(request);
   failures.set(ip, [...recentFailures(ip), Date.now()]);
+}
+
+/** The response that refuses a request without the right admin key, or null to go on. */
+export function refuseNonAdmin(request: Request, adminKey: unknown): NextResponse | null {
+  if (tooManyFailures(request)) return NextResponse.json({ status: 'rate_limited' }, { status: 429 });
+  if (isValidAdminKey(adminKey)) return null;
+  recordFailure(request);
+  return NextResponse.json({ status: 'wrong_key' }, { status: 403 });
 }

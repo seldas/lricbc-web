@@ -70,9 +70,11 @@ The sheet contains names and phone numbers. Do not copy its data or its ID into 
 
 `/hymns` is for the worship team: choose the week's songs, check the slides, download a PowerPoint. It is not linked from the menu and is hidden from search engines.
 
-- **Access:** the team signs in with `WORSHIP_TEAM_KEY` and can add songs. Changing or deleting a stored song also needs `ADMIN_POST_KEY`. With no `WORSHIP_TEAM_KEY` set, the page is closed.
+- **Access:** the team signs in with `WORSHIP_TEAM_KEY` and can only read songs. Songs are added, changed and deleted at `/admin/hymns` with `ADMIN_POST_KEY`. With no `WORSHIP_TEAM_KEY` set, the page is closed.
 - **Storage:** one JSON file per song in `hymns/` in the bucket, written directly by the site. The content sync does not touch this folder. Lyrics are copyrighted: keep them out of Git, issues and logs.
-- **New songs:** paste lyrics, or upload `.pptx`, `.docx` or `.txt`. The file is read in the browser and is not sent to the server. Slides whose lyrics are pictures must be typed in.
-- **Many songs at once:** "Import a song file" takes `{"hymns": [ ... ]}`, where each song has the fields of `HymnDraft` in `src/lib/hymns/types.ts`. Songs already stored are skipped.
+- **New songs:** at `/admin/hymns`, paste lyrics, or upload `.pptx`, `.docx` or `.txt`. The file is read in the browser and is not sent to the server. Slides whose lyrics are pictures must be typed in.
+- **Many songs at once:** "Import a song file" at `/admin/hymns` takes `{"hymns": [ ... ]}`, where each song has the fields of `HymnDraft` in `src/lib/hymns/types.ts`. Songs with the same two titles are skipped, or replaced when that box is ticked. One bad song rejects the whole file.
+- **Topics:** `tags` on a song; the allowed values are `HYMN_TAGS` in `src/lib/hymns/types.ts`.
+- **Recently sung:** the latest of the song's own `sung` dates and the worship programs in `content/updates/` that list its title (`src/lib/hymns/sung.ts`).
 - **Licence number:** `HYMN_CCLI_LICENSE` in `src/lib/site.ts`, printed on every title slide.
 - **Templates:** `src/lib/hymns/slides.ts`. The preview and the PowerPoint are drawn from the same description, so change it there only.
