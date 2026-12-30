@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FileUp, Plus } from 'lucide-react';
 import { sendJson } from '@/app/hymns/api';
 import { byLetter, matchHymns } from '@/app/hymns/SongPicker';
+import AdminBackLink from '@/components/AdminBackLink';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
@@ -70,6 +71,7 @@ export default function AdminHymnsPage() {
       <Navbar />
       <div className="container mx-auto max-w-6xl flex-grow space-y-8 px-4 py-10">
         <header className="space-y-2">
+          <AdminBackLink />
           <h1 className="text-3xl font-semibold text-sky-950 md:text-4xl">{t('hymns.adminTitle')}</h1>
           <p className="text-lg text-slate-600">{t('hymns.adminIntro')}</p>
         </header>

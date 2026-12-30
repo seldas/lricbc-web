@@ -2,6 +2,7 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AdminBackLink from "@/components/AdminBackLink";
 import { useState, useEffect } from "react";
 import { addGalleryEvent, getGalleriesAction } from "@/lib/gallery-actions";
 import { GalleryEvent } from "@/lib/local-gallery";
@@ -51,6 +52,7 @@ export default function AdminGalleryPage() {
       
       <section className="py-20 flex-grow container mx-auto px-4">
         <div className="max-w-6xl mx-auto space-y-16">
+          <AdminBackLink />
           
           <div className="text-center space-y-4">
             <h1 className="text-5xl md:text-7xl font-light text-sky-950 tracking-tight">Gallery Management</h1>

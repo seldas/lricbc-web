@@ -2,6 +2,7 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AdminBackLink from "@/components/AdminBackLink";
 import Image from "next/image";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createAnnouncement, getPosts, deletePosts } from "@/lib/actions";
@@ -199,6 +200,7 @@ export default function AdminPostPage() {
       
       <section className="py-20 flex-grow container mx-auto px-4">
         <div className="max-w-4xl mx-auto space-y-12">
+          <AdminBackLink />
           <div className="text-center space-y-4">
             <h1 className="text-5xl md:text-7xl font-light text-sky-950">Post Announcement</h1>
             <p className="text-2xl text-sky-600/60 font-light italic">Create a new church announcement directly to the website.</p>
