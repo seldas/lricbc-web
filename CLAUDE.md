@@ -25,7 +25,7 @@ Next.js 16 App Router, React 19, Tailwind CSS 4, TypeScript. Runs on Google Clou
 
 ## Safety rules
 
-- This repo is **public**. Never commit or print passwords, tokens, the check-in sheet ID, Google Photos share links, raw emails (`fetch_raw/`), or `public/gallery/metadata.json`.
+- This repo is **public**. Never commit or print passwords, tokens, the check-in sheet ID, Google Photos share links, hymn lyrics (`hymns/`), raw emails (`fetch_raw/`), or `public/gallery/metadata.json`.
 - Do not `cat .env` or echo its values. To see which settings exist, print names only: `grep -oE '^[A-Z_0-9]+=' .env`.
 - If a secret is needed, ask the user to put it in `.env` themselves. Never ask for it in chat.
 - Never add a hardcoded fallback for a secret. Missing configuration must refuse the action (see `src/lib/admin-key.ts`).
@@ -54,6 +54,7 @@ There is no automated test suite. Verify by linting, building, and opening the c
 - `src/lib/storage-paths.ts` resolves content paths: repo root locally, the mounted bucket (`DATA_STORAGE_PATH`) in production. Always use `getStoragePath()` for content.
 - `src/lib/local-content.ts` weekly updates. `special-event-content.ts`, `outreach-content.ts`, `testimony-content.ts` for the others.
 - `src/lib/checkin/` Sunday check-in, stored in Google Sheets.
+- `src/lib/hymns/` the worship team's slide maker at `/hymns`. Songs are JSON files in the bucket under `hymns/`.
 - `src/data/rcl-*.json` weekly scripture, generated. Do not edit by hand.
 
 ## Conventions

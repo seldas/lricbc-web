@@ -44,14 +44,14 @@ Existing env vars, the bucket mount and scaling settings are kept. With no `.gcl
 `./deploy.ps1` (Windows) or `./deploy.sh` (macOS, Linux):
 
 1. deploys the working tree;
-2. overwrites `ADMIN_POST_KEY`, `GALLERY_ACCESS_PASSWORD` and `CHECKIN_SHEET_ID` in production with the values in the local `.env`. An empty `CHECKIN_SHEET_ID` turns check-in off;
+2. overwrites `ADMIN_POST_KEY`, `GALLERY_ACCESS_PASSWORD` and `CHECKIN_SHEET_ID` in production with the values in the local `.env`. An empty `CHECKIN_SHEET_ID` turns check-in off. `WORSHIP_TEAM_KEY` is also overwritten, but only when the local value is not empty;
 3. runs the content sync, which overwrites bucket files with local ones.
 
 Use only when `.env` holds the production values and content was pulled first.
 
 ## Change one setting
 
-Production env vars: `ADMIN_POST_KEY`, `GALLERY_ACCESS_PASSWORD`, `CHECKIN_SHEET_ID`, `DATA_STORAGE_PATH`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_SECURE`, `EMAIL_SMTP_USER`, `EMAIL_SMTP_PASS`, `CONTACT_EMAIL_RECIPIENTS`, `CONTACT_EMAIL_CC`.
+Production env vars: `ADMIN_POST_KEY`, `GALLERY_ACCESS_PASSWORD`, `CHECKIN_SHEET_ID`, `WORSHIP_TEAM_KEY`, `DATA_STORAGE_PATH`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_SECURE`, `EMAIL_SMTP_USER`, `EMAIL_SMTP_PASS`, `CONTACT_EMAIL_RECIPIENTS`, `CONTACT_EMAIL_CC`.
 
 The deploy scripts do not set the `EMAIL_*` or `CONTACT_*` values. Change those here.
 
@@ -102,6 +102,7 @@ gcloud run services update-traffic lricbc-web --project lricbc-web --region us-c
 |---|---|
 | `content/` | All site Markdown |
 | `public/announcements/`, `public/gallery/`, `public/logo/` | Images and `gallery/metadata.json` |
+| `hymns/` | Hymn lyrics for `/hymns`, one JSON file per song, private. Not part of the content sync |
 | `fetch_raw/` | Raw bulletin emails, private |
 | `contact-messages/` | Old contact form messages, private. New code does not write here |
 | `archive/` | Old files |
